@@ -7,9 +7,9 @@ from pydantic import ValidationError
 
 from silver.modelos import CambioDiario, CdiDiario, Colecao, PrecoDiario, Produto
 
-PRECO_OK = dict(data=date(2026, 11, 30), product_id=593294, group_id=23821, acabamento="Normal",
-                market_price=13.18, low_price=12.4, mid_price=14.98, high_price=124.09, moeda="USD",
-                fonte="tcgcsv", chave_raw="raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json")
+PRECO_OK = {"data": date(2026, 11, 30), "product_id": 593294, "group_id": 23821, "acabamento": "Normal",
+                "market_price": 13.18, "low_price": 12.4, "mid_price": 14.98, "high_price": 124.09, "moeda": "USD",
+                "fonte": "tcgcsv", "chave_raw": "raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json"}
 
 
 def test_preco_valido():
@@ -39,16 +39,16 @@ def test_campo_extra_e_recusado_para_nao_vazar_coluna_fora_do_contrato():
 
 
 def test_produto_so_aceita_carta_ou_selado():
-    base = dict(product_id=1, group_id=23821, nome="X", raridade=None, numero=None,
-                image_url="https://img/x.jpg", url="https://www.tcgplayer.com/product/1")
+    base = {"product_id": 1, "group_id": 23821, "nome": "X", "raridade": None, "numero": None,
+                "image_url": "https://img/x.jpg", "url": "https://www.tcgplayer.com/product/1"}
     assert Produto(**base, tipo_produto="selado").tipo_produto == "selado"
     with pytest.raises(ValidationError):
         Produto(**base, tipo_produto="booster")
 
 
 def test_cambio_exige_boletim_fechamento_e_venda_maior_que_compra():
-    base = dict(data=date(2026, 10, 20), data_hora_cotacao=datetime(2026, 10, 20, 13, 9, 36),
-                chave_raw="raw/bcb_ptax/group_id=23821/data=2026-10-20/cotacao.json")
+    base = {"data": date(2026, 10, 20), "data_hora_cotacao": datetime(2026, 10, 20, 13, 9, 36),
+                "chave_raw": "raw/bcb_ptax/group_id=23821/data=2026-10-20/cotacao.json"}
     assert CambioDiario(**base, cotacao_compra=5.0134, cotacao_venda=5.0140, boletim="Fechamento")
     with pytest.raises(ValidationError):
         CambioDiario(**base, cotacao_compra=5.0134, cotacao_venda=5.0140, boletim="Abertura")

@@ -7,8 +7,8 @@ from silver.modelos import PrecoDiario
 from silver.quarentena import validar
 
 CHAVE = "raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json"
-BASE = dict(data=date(2026, 11, 30), group_id=23821, acabamento="Normal", low_price=None, mid_price=None,
-            high_price=None, moeda="USD", fonte="tcgcsv", chave_raw=CHAVE)
+BASE = {"data": date(2026, 11, 30), "group_id": 23821, "acabamento": "Normal", "low_price": None, "mid_price": None,
+            "high_price": None, "moeda": "USD", "fonte": "tcgcsv", "chave_raw": CHAVE}
 
 
 def test_separa_validos_e_rejeitados_com_motivo_e_posicao():

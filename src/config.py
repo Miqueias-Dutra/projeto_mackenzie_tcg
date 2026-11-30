@@ -25,6 +25,7 @@ class Config:
     s3_bucket: str
     group_id: int = 23821
     user_agent: str = "colecao-pre/1.0"
+    responsavel: str = "Miqueias Dutra"
 
 
 def carregar(env: Mapping[str, str] | None = None, usar_dotenv: bool = True) -> Config:
@@ -46,4 +47,5 @@ def carregar(env: Mapping[str, str] | None = None, usar_dotenv: bool = True) -> 
         s3_bucket=env["S3_BUCKET"].strip(),
         group_id=int(env.get("GROUP_ID", "23821")),
         user_agent=env.get("USER_AGENT", "colecao-pre/1.0").strip(),
+        responsavel=env.get("RESPONSAVEL", "Miqueias Dutra").strip(),
     )
