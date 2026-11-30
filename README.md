@@ -27,7 +27,9 @@ Pré-requisitos: Python 3.12+ e [uv](https://docs.astral.sh/uv/). Testes de inte
 cp .env.example .env               # preencha S3_ACCESS_KEY e S3_SECRET_KEY (valores na página da disciplina)
 uv sync                            # instala as dependências travadas no uv.lock
 uv run python -m coleta.coletor    # coleta do dia (UTC) para o bruto; rodar de novo não altera nada
-uv run python -m coleta.coletor --data 2026-11-30   # dia específico
+uv run python -m coleta.coletor --data 2026-11-03   # dia passado: só PTAX e CDI (o TCGCSV só tem o dia atual)
+uv run python -m coleta.arquivo_tcgcsv --inicio 2026-11-03 --fim 2026-11-29 --seco   # histórico: plano
+uv run python -m coleta.arquivo_tcgcsv --inicio 2026-11-03 --fim 2026-11-29         # baixa só datas novas
 uv run python -m silver.construir --seco            # constrói a silver e confere o contrato, sem gravar
 uv run python -m silver.construir                   # reconstrói a silver da PRE a partir do bruto
 uv run pytest -rs                  # unidade + integração (VCR; Testcontainers se houver Docker)
@@ -47,6 +49,7 @@ As credenciais vêm dos *repository secrets* `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3
 ## Série de coleta
 | Data (UTC) | Como | Observação |
 |---|---|---|
+| 03/11 a 29/11/2026 | arquivo diário do TCGCSV (`uv run python -m coleta.arquivo_tcgcsv`) | histórico anterior à coleta própria: só os preços da PRE, bytes originais, em `raw/tcgcsv_archive/`; cada data baixada uma única vez (registro em `docs/evidencias/arquivo_tcgcsv_registro.csv`). PTAX e CDI desses dias pelo coletor (`--data`, que não consulta o TCGCSV para dias passados). |
 | 30/11/2026 | manual (curl) + coletor local | produtos e preços gravados à mão na reserva (`docs/evidencias/coleta_manual_2026-11-30.md`); groups, PTAX e CDI pelo coletor; segunda execução não alterou nada (`docs/evidencias/coleta_2026-11-30_*.log`). |
 | a partir de 01/12/2026 | GitHub Actions | coleta agendada |
 

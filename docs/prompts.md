@@ -15,5 +15,6 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 8 | 30/11/2026 | "Pode fazer o push" / "Pode enviar" | livre | Push; CI revelou imagem `minio/minio` removida do Docker Hub → troca pela imagem coolLabs fixada; CI verde com Testcontainers |
 | 9 | 30/11/2026 | "Pode começar" (silver) | livre | Inspeção do bruto e da silver dos colegas (DESCRIBE); T-08, T-10, T-09, T-11, um commit por tarefa; silver da PRE gravada e lida pelo curinga da turma (`docs/evidencias/silver_*`) |
 | 10 | 30/11/2026 | Questiona a pasta `quarentena/` criada na raiz do bucket; pede para mantê-la e depois movê-la para dentro da silver "igual os demais" | livre | Quarentena passa a ser `silver/quarentena/group_id=23821/quarentena.parquet` no formato do colega (tabela, motivo, chave_raw, conteudo); gravador recusa a raiz; os 5 arquivos vazios antigos não puderam ser apagados (403 AccessDenied) e dependem do professor |
+| 11 | 30/11/2026 | "Siga, o que impede para a gold?" / "Pode baixar" | livre | Regras do arquivo lidas em tcgcsv.com/docs; correção do coletor para dia passado; T-07; 27 arquivos baixados uma vez (27 requisições); PTAX/CDI de 27 dias; silver com 28 dias (13.925 preços) |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).
