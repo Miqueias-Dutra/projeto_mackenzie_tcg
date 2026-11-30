@@ -9,6 +9,7 @@ Formato dos critérios: **Dado / Quando / Então**. Cada requisito aponta para u
 Dado o job agendado para depois das 20h UTC,
 Quando ele executa,
 Então busca `groups`, `{groupId}/products` e `{groupId}/prices` da categoria 3 com User-Agent `colecao-pre/1.0`, pausa ≥ 100 ms entre chamadas e repete falhas (timeout, 429, 5xx) com espera crescente, no máximo 5 tentativas.
+E, se o dia pedido não for o dia UTC atual, **não** consulta o TCGCSV (ele só entrega o preço de hoje; gravar com data passada seria dado inventado) e coleta apenas PTAX e CDI daquele dia.
 
 **RF-02 — Bruto imutável** (OBJ-01, OBJ-06)
 Dado uma resposta recebida no dia D,
@@ -28,7 +29,8 @@ Então grava a resposta original em `raw/bcb_cdi/group_id=23821/data=D/cdi.json`
 **RF-05 — Histórico anterior pelo arquivo do TCGCSV** (OBJ-01)
 Dado uma data passada sem coleta própria e coberta pelo arquivo diário do TCGCSV,
 Quando o script de preenchimento roda,
-Então baixa o arquivo daquela data **uma única vez** (registro local do que já foi baixado), extrai apenas os preços do group 23821 e grava em `raw/tcgcsv_archive/group_id=23821/data=D/prices.json`, marcado como fonte `tcgcsv_archive`.
+Então baixa `https://tcgcsv.com/archive/tcgplayer/prices-D.ppmd.7z` **uma única vez** (registro versionado em `docs/evidencias/arquivo_tcgcsv_registro.csv` com data, tamanho e SHA-256; o script recusa baixar de novo uma data registrada), extrai apenas o arquivo `prices` da categoria 3 e do group 23821, sem alterar os bytes, e grava em `raw/tcgcsv_archive/group_id=23821/data=D/prices.json`, marcado como fonte `tcgcsv_archive` na silver.
+E não baixa datas que já têm coleta própria (`raw/tcgplayer/.../data=D/prices.json`) nem datas já gravadas em `raw/tcgcsv_archive/`.
 
 ### Silver
 **RF-06 — Silver no contrato comum** (OBJ-06)
