@@ -10,7 +10,7 @@ Cada tarefa é pequena, atende um requisito e tem o teste que a verifica. Estado
 | T-03 | Funções de busca TCGCSV (groups, products, prices), PTAX do dia e CDI em janela | RF-01, RF-03, RF-04 | `tests/integracao/test_fontes_vcr.py` (VCR) e `tests/unidade/test_fontes.py` (URLs) | ☑ |
 | T-04 | Chave do bruto e gravador que recusa sobrescrita e chaves de outra coleção | RF-02, RNF-01, RNF-07 | `tests/unidade/test_gravador_raw.py` e `tests/integracao/test_gravador_raw.py::test_recusa_sobrescrita` (Testcontainers) | ◐ (integração roda no CI/Codespaces) |
 | T-05 | CLI do coletor diário (`python -m coleta.coletor`), log de gravado/já existe/falha, código de saída | RF-01..RF-04, RNF-05 | `tests/unidade/test_coletor.py` | ☑ |
-| T-06 | Workflow agendado no GitHub Actions com secrets | RF-01, RNF-03 | primeira execução registrada em `docs/evidencias/` | ◐ (aguarda 1ª execução agendada) |
+| T-06 | Workflow agendado no GitHub Actions com secrets | RF-01, RNF-03 | primeira execução registrada em `docs/evidencias/` | ☑ |
 | T-07 | Preenchimento do histórico pelo arquivo do TCGCSV (uma vez por data) | RF-05 | `tests/unidade/test_arquivo_tcgcsv.py` | ☐ |
 
 ## Fase 2 — Silver
