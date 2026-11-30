@@ -11,6 +11,8 @@ from coleta.gravador_raw import GravadorRaw, SobrescritaRecusada, chave_raw
 
 pytestmark = pytest.mark.integracao
 
+IMAGEM_MINIO = "ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z"
+
 
 def _docker_disponivel() -> bool:
     try:
@@ -30,7 +32,8 @@ def s3_minio():
     from botocore.config import Config as BotoConfig
     from testcontainers.minio import MinioContainer
 
-    with MinioContainer() as minio:
+    # A imagem padrão (minio/minio) saiu do Docker Hub; usamos a mesma imagem fixada da Aula 01 (coolLabs).
+    with MinioContainer(image=IMAGEM_MINIO) as minio:
         cfg = minio.get_config()
         s3 = boto3.client(
             "s3",
