@@ -46,16 +46,20 @@ def _coletar_fonte(gravador: GravadorRaw, chaves: dict[str, str],
     return resultado
 
 
-def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int, dia: date) -> dict[str, str]:
+def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int, dia: date,
+                hoje: date | None = None) -> dict[str, str]:
     def k(fonte: str, nome: str) -> str:
         return chave_raw(fonte, group_id, dia, nome)
 
     resultado: dict[str, str] = {}
-    resultado |= _coletar_fonte(
-        gravador,
-        {n: k("tcgplayer", f"{n}.json") for n in ("groups", "products", "prices")},
-        lambda: fontes.buscar_tcgcsv(cliente, group_id),
-    )
+    if dia == (hoje or datetime.now(UTC).date()):
+        resultado |= _coletar_fonte(
+            gravador,
+            {n: k("tcgplayer", f"{n}.json") for n in ("groups", "products", "prices")},
+            lambda: fontes.buscar_tcgcsv(cliente, group_id),
+        )
+    else:  # RF-01: o TCGCSV só entrega o preço de hoje; gravar com data passada seria dado inventado
+        log.info("dia %s não é hoje: TCGCSV pulado (histórico vem do arquivo, RF-05); só PTAX e CDI", dia)
     resultado |= _coletar_fonte(gravador, {"cotacao": k("bcb_ptax", "cotacao.json")},
                                 lambda: {"cotacao": fontes.buscar_ptax(cliente, dia)})
     resultado |= _coletar_fonte(gravador, {"cdi": k("bcb_cdi", "cdi.json")},
