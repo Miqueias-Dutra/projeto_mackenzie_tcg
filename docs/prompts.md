@@ -11,6 +11,6 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 4 | 30/11/2026 | "Quais são as decisões que preciso tomar para você começar?" | livre | 6 decisões listadas |
 | 5 | 30/11/2026 | Decisões: PRE; repositório `projeto_mackenzie_tcg`; GitHub Actions; preencher histórico; carteira própria depois; testes no Codespaces | livre | Escopo fechado |
 | 6 | 30/11/2026 | "Antes de tudo quero reservar a minha coleção no rustfs" | livre | Coleta manual e reserva (ver `docs/evidencias/coleta_manual_2026-11-30.md`) |
-| 7 | 30/11/2026 | "Secrets criadas" (autoriza início) | livre | Artefatos SDD: AGENTS.md, persona, objetivos, spec, plan, tasks, ADR-001 |
+| 7 | 30/11/2026 | "Secrets criadas" (autoriza início) | livre | Artefatos SDD (commit `02d7f30`) antes do código; depois T-01 a T-05 com testes, um commit por tarefa; coletor rodado duas vezes no lake (idempotência); workflows de coleta e testes (T-06) |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).

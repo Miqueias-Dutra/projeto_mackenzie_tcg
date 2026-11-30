@@ -19,19 +19,28 @@ Reservada no RustFS da turma em 30/11/2026, por volta das 22h35 UTC, depois de c
 Documentação do método (SDD): [`AGENTS.md`](AGENTS.md), [`docs/`](docs/) e [`specs/`](specs/).
 
 ## Como rodar
-> Em construção: os comandos serão completados a cada fase.
+> Em construção: silver, gold e dashboard entram nas próximas fases.
+
+Pré-requisitos: Python 3.12+ e [uv](https://docs.astral.sh/uv/). Testes de integração com Testcontainers precisam de Docker (Codespaces).
 
 ```bash
-cp .env.example .env      # preencha S3_ACCESS_KEY e S3_SECRET_KEY
-uv sync
-uv run python -m coleta.coletor   # coleta do dia (idempotente)
-uv run pytest
+cp .env.example .env               # preencha S3_ACCESS_KEY e S3_SECRET_KEY (valores na página da disciplina)
+uv sync                            # instala as dependências travadas no uv.lock
+uv run python -m coleta.coletor    # coleta do dia (UTC) para o bruto; rodar de novo não altera nada
+uv run python -m coleta.coletor --data 2026-11-30   # dia específico
+uv run pytest -rs                  # unidade + integração (VCR; Testcontainers se houver Docker)
 ```
+
+### Agendamento
+`.github/workflows/coleta_diaria.yml` roda às 22h UTC e de novo às 23h30 UTC (segunda chance; idempotente).
+Também pode ser disparado à mão em *Actions → Coleta diária → Run workflow*, com uma data opcional.
+As credenciais vêm dos *repository secrets* `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET`.
 
 ## Série de coleta
 | Data (UTC) | Como | Observação |
 |---|---|---|
-| 30/11/2026 | manual (curl), produtos e preços | primeira coleta e reserva da coleção; ver `docs/evidencias/coleta_manual_2026-11-30.md`. PTAX e CDI do dia gravados pelo coletor. |
+| 30/11/2026 | manual (curl) + coletor local | produtos e preços gravados à mão na reserva (`docs/evidencias/coleta_manual_2026-11-30.md`); groups, PTAX e CDI pelo coletor; segunda execução não alterou nada (`docs/evidencias/coleta_2026-11-30_*.log`). |
+| a partir de 01/12/2026 | GitHub Actions | coleta agendada |
 
 ### Dias sem coleta
 Nenhum até agora. Todo dia sem coleta será listado aqui com a data e o motivo; nenhum valor é inventado ou interpolado.
