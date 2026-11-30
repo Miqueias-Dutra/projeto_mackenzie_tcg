@@ -43,5 +43,10 @@ def caminho(tabela: str, group_id: int, dia: date | None = None) -> str:
     return f"silver/{tabela}/group_id={group_id}/{arquivo}.parquet"
 
 
-def caminho_quarentena(tabela: str, group_id: int) -> str:
-    return f"quarentena/group_id={group_id}/silver_{tabela}.jsonl"
+def caminho_quarentena(group_id: int) -> str:
+    """Dentro da árvore da silver, como a quarentena dos colegas (nunca uma pasta nova na raiz do bucket)."""
+    return f"silver/quarentena/group_id={group_id}/quarentena.parquet"
+
+
+QUARENTENA = pa.schema([("tabela", pa.string()), ("motivo", pa.string()), ("chave_raw", pa.string()),
+                        ("conteudo", pa.string())])

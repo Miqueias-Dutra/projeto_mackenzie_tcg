@@ -32,6 +32,23 @@ def para_parquet(tabela: str, registros: list[BaseModel]) -> bytes:
     return buffer.getvalue()
 
 
+def quarentena_parquet(rejeitados: list) -> bytes:
+    """Rejeitados de todas as tabelas num Parquet: tabela, motivo, chave_raw e o registro original (JSON) em conteudo."""
+    import json
+
+    from silver.contrato import QUARENTENA
+
+    linhas = {
+        "tabela": [r.tabela for r in rejeitados],
+        "motivo": [r.motivo if r.posicao is None else f"posição {r.posicao}: {r.motivo}" for r in rejeitados],
+        "chave_raw": [r.chave_raw for r in rejeitados],
+        "conteudo": [json.dumps(r.registro, ensure_ascii=False, default=str) for r in rejeitados],
+    }
+    buffer = io.BytesIO()
+    pq.write_table(pa.table(linhas, schema=QUARENTENA), buffer)
+    return buffer.getvalue()
+
+
 def conferir_contrato(tabela: str, corpo: bytes) -> None:
     """Lê o Parquet com o DuckDB e compara o DESCRIBE com o contrato (nome e tipo de cada coluna mínima)."""
     with tempfile.TemporaryDirectory() as pasta:
@@ -52,9 +69,9 @@ class GravadorDerivado:
     def __init__(self, s3, bucket: str, group_id: int) -> None:
         self.s3, self.bucket, self.group_id = s3, bucket, group_id
         g = group_id
+        # A quarentena fica em silver/quarentena/group_id=G/ (coberta pelo primeiro padrão); nada na raiz do bucket.
         self._permitidos = re.compile(
-            rf"^(silver/[a-z_]+/group_id={g}/|gold/group_id={g}/|gold_turma/carteira/group_id={g}/"
-            rf"|quarentena/group_id={g}/)"
+            rf"^(silver/[a-z_]+/group_id={g}/|gold/group_id={g}/|gold_turma/carteira/group_id={g}/)"
         )
 
     def gravar(self, chave: str, corpo: bytes, content_type: str) -> None:

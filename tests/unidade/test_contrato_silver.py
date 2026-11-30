@@ -77,8 +77,27 @@ def test_precos_por_dia_nulo_preservado_e_negativo_na_quarentena():
     dia2 = pq.read_table(io.BytesIO(silver.arquivos[caminho("preco_diario", G, date(2026, 12, 1))][0])).to_pylist()
     assert [(r["product_id"], r["market_price"]) for r in dia2] == [(1, None)]
     assert silver.quarentena["preco_diario"] == 1
-    quarentena = silver.arquivos[f"quarentena/group_id={G}/silver_preco_diario.jsonl"][0].decode()
-    assert "market_price" in quarentena and "2026-12-01" in quarentena
+    quarentena = pq.read_table(io.BytesIO(silver.arquivos[f"silver/quarentena/group_id={G}/quarentena.parquet"][0]))
+    assert quarentena.schema.names == ["tabela", "motivo", "chave_raw", "conteudo"]  # formato dos colegas
+    linha = quarentena.to_pylist()[0]
+    assert linha["tabela"] == "preco_diario"
+    assert "market_price" in linha["motivo"]
+    assert linha["chave_raw"].endswith("data=2026-12-01/prices.json")
+    assert '"market_price": -5.0' in linha["conteudo"]
+
+
+def test_nada_e_gravado_na_raiz_do_bucket():
+    silver = construir(LeitorFalso(bruto_dois_dias()), G, "Miqueias Dutra")
+    assert all(chave.startswith("silver/") for chave in silver.arquivos)
+
+
+def test_quarentena_sem_rejeitados_e_um_parquet_vazio_com_as_colunas(tmp_path):
+    objetos = {k: v for k, v in bruto_dois_dias().items() if "data=2026-12-01/prices" not in k}
+    silver = construir(LeitorFalso(objetos), G, "Miqueias Dutra")
+    corpo = silver.arquivos[f"silver/quarentena/group_id={G}/quarentena.parquet"][0]
+    assert pq.read_table(io.BytesIO(corpo)).num_rows == 0
+    assert _describe(corpo, tmp_path) == {"tabela": "VARCHAR", "motivo": "VARCHAR", "chave_raw": "VARCHAR",
+                                          "conteudo": "VARCHAR"}
 
 
 def test_cdi_repetido_em_janelas_diferentes_nao_duplica():
@@ -114,6 +133,7 @@ def test_para_parquet_de_lista_vazia_mantem_o_esquema(tmp_path):
     "silver/preco_diario/group_id=24269/data=2026-11-30/preco.parquet",
     "raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json",
     "gold_turma/carteira/group_id=1/carteira.parquet",
+    "quarentena/group_id=23821/silver_produto.jsonl",  # pasta na raiz do bucket
 ])
 def test_gravador_derivado_recusa_prefixo_de_outra_colecao_ou_o_bruto(chave):
     with pytest.raises(PermissionError):

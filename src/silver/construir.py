@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from silver import parsers
 from silver.contrato import caminho, caminho_quarentena
-from silver.escrita import conferir_contrato, para_parquet
+from silver.escrita import conferir_contrato, para_parquet, quarentena_parquet
 from silver.quarentena import Lote, rejeitar
 
 log = logging.getLogger("silver")
@@ -120,11 +120,12 @@ def construir(leitor: LeitorLake, group_id: int, responsavel: str) -> Silver:
         rejeitados_preco.extend(lote.rejeitados)
     lotes["preco_diario"].rejeitados = rejeitados_preco
 
+    todos_rejeitados = []
     for tabela in ("colecao", "produto", "preco_diario", "cambio_diario", "cdi_diario"):
-        rejeitados = lotes[tabela].rejeitados
-        corpo = "".join(r.como_json() + "\n" for r in rejeitados).encode()
-        silver.arquivos[caminho_quarentena(tabela, g)] = (corpo, "application/x-ndjson")
-        silver.quarentena[tabela] = len(rejeitados)
+        todos_rejeitados.extend(lotes[tabela].rejeitados)
+        silver.quarentena[tabela] = len(lotes[tabela].rejeitados)
+    # Um arquivo só, gravado sempre (também vazio), no mesmo formato da quarentena dos colegas.
+    silver.arquivos[caminho_quarentena(g)] = (quarentena_parquet(todos_rejeitados), "application/vnd.apache.parquet")
     return silver
 
 
