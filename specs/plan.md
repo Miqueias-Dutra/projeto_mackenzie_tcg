@@ -34,7 +34,7 @@ flowchart TB
   end
   subgraph lake["RustFS da turma — bucket tcg"]
     raw[("raw/ — imutável")]
-    q[("quarentena/")]
+    q[("silver/quarentena/")]
     silver[("silver/ — contrato comum")]
     gold[("gold/group_id=23821/")]
     gt[("gold_turma/carteira/")]

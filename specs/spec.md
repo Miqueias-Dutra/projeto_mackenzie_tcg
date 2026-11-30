@@ -39,7 +39,7 @@ Então existem `colecao`, `produto`, `preco_diario`, `cambio_diario` e `cdi_diar
 **RF-07 — Validação e quarentena** (OBJ-01)
 Dado um registro do bruto,
 Quando ele falha no modelo Pydantic da tabela,
-Então vai para `quarentena/group_id=23821/...` com o motivo, não entra na silver, e a contagem aparece no log da execução.
+Então vai para `silver/quarentena/group_id=23821/quarentena.parquet` (colunas `tabela`, `motivo`, `chave_raw`, `conteudo`, no mesmo formato usado pelos colegas), não entra na silver, e a contagem aparece no log da execução.
 
 **RF-08 — Nulo não é zero** (OBJ-02)
 Dado um preço ausente na fonte,

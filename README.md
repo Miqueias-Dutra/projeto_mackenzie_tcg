@@ -36,7 +36,7 @@ uv run pytest -rs                  # unidade + integração (VCR; Testcontainers
 A silver é derivada: cada execução lê todo o bruto da coleção e regrava as 5 tabelas do contrato comum
 (`colecao`, `produto`, `preco_diario`, `cambio_diario`, `cdi_diario`). Antes de gravar, cada Parquet é lido com o
 DuckDB e o `DESCRIBE` é comparado com o contrato. Registros inválidos vão para
-`quarentena/group_id=23821/silver_<tabela>.jsonl`, com o motivo e a chave do bruto.
+`silver/quarentena/group_id=23821/quarentena.parquet` (colunas `tabela`, `motivo`, `chave_raw`, `conteudo`).
 
 ### Agendamento
 `.github/workflows/coleta_diaria.yml` roda às 22h UTC e de novo às 23h30 UTC (segunda chance; idempotente):

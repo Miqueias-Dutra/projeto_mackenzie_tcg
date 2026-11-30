@@ -6,7 +6,8 @@ coleta diária da coleção **SV: Prismatic Evolutions (PRE, group_id 23821)** n
 gravação no RustFS da turma (bucket `tcg`), silver no contrato comum, gold dimensional no DuckDB e dashboard em Streamlit.
 
 O agente trabalha **somente** dentro deste repositório e, no data lake, **somente** nos prefixos da própria coleção:
-- escreve em `raw/*/group_id=23821/`, `silver/*/group_id=23821/`, `gold/group_id=23821/`, `gold_turma/carteira/group_id=23821/`, `quarentena/group_id=23821/`;
+- escreve em `raw/*/group_id=23821/`, `silver/*/group_id=23821/`, `gold/group_id=23821/`, `gold_turma/carteira/group_id=23821/` (a quarentena fica em `silver/quarentena/group_id=23821/`, como a dos colegas);
+- nunca cria pastas novas na raiz do bucket;
 - pode **ler** qualquer prefixo do bucket `tcg` (silver dos colegas);
 - nunca escreve no prefixo de outra coleção.
 
