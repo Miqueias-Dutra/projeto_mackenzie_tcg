@@ -1,0 +1,24 @@
+# Segredos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Dados locais (o dado oficial fica no RustFS da turma)
+dados_locais/
+backup_raw/
+*.duckdb
+*.duckdb.wal
+
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
