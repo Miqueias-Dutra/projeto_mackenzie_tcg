@@ -18,7 +18,7 @@ def _docker_disponivel() -> bool:
 
         docker.from_env().ping()
         return True
-    except Exception:
+    except Exception:  # noqa: BLE001 — qualquer falha ao falar com o Docker significa "indisponível"
         return False
 
 
