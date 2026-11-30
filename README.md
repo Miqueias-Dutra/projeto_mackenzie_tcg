@@ -1,0 +1,1 @@
+# projeto_mackenzie_tcg
