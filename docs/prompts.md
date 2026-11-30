@@ -12,5 +12,7 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 5 | 30/11/2026 | Decisões: PRE; repositório `projeto_mackenzie_tcg`; GitHub Actions; preencher histórico; carteira própria depois; testes no Codespaces | livre | Escopo fechado |
 | 6 | 30/11/2026 | "Antes de tudo quero reservar a minha coleção no rustfs" | livre | Coleta manual e reserva (ver `docs/evidencias/coleta_manual_2026-11-30.md`) |
 | 7 | 30/11/2026 | "Secrets criadas" (autoriza início) | livre | Artefatos SDD (commit `02d7f30`) antes do código; depois T-01 a T-05 com testes, um commit por tarefa; coletor rodado duas vezes no lake (idempotência); workflows de coleta e testes (T-06) |
+| 8 | 30/11/2026 | "Pode fazer o push" / "Pode enviar" | livre | Push; CI revelou imagem `minio/minio` removida do Docker Hub → troca pela imagem coolLabs fixada; CI verde com Testcontainers |
+| 9 | 30/11/2026 | "Pode começar" (silver) | livre | Inspeção do bruto e da silver dos colegas (DESCRIBE); T-08, T-10, T-09, T-11, um commit por tarefa; silver da PRE gravada e lida pelo curinga da turma (`docs/evidencias/silver_*`) |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).

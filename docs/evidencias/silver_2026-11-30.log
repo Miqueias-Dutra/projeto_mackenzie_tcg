@@ -1,0 +1,12 @@
+2026-11-30 20:06:46,524 INFO silver: linhas por tabela: {'colecao': 1, 'produto': 398, 'cambio_diario': 1, 'cdi_diario': 5, 'preco_diario': 497}
+2026-11-30 20:06:46,524 INFO silver: quarentena por tabela: {'colecao': 0, 'produto': 0, 'preco_diario': 0, 'cambio_diario': 0, 'cdi_diario': 0}
+2026-11-30 20:06:46,559 INFO silver: gravado quarentena/group_id=23821/silver_cambio_diario.jsonl (0 bytes)
+2026-11-30 20:06:46,573 INFO silver: gravado quarentena/group_id=23821/silver_cdi_diario.jsonl (0 bytes)
+2026-11-30 20:06:46,585 INFO silver: gravado quarentena/group_id=23821/silver_colecao.jsonl (0 bytes)
+2026-11-30 20:06:46,604 INFO silver: gravado quarentena/group_id=23821/silver_preco_diario.jsonl (0 bytes)
+2026-11-30 20:06:46,624 INFO silver: gravado quarentena/group_id=23821/silver_produto.jsonl (0 bytes)
+2026-11-30 20:06:46,647 INFO silver: gravado silver/cambio_diario/group_id=23821/cambio.parquet (2182 bytes)
+2026-11-30 20:06:46,676 INFO silver: gravado silver/cdi_diario/group_id=23821/cdi.parquet (1258 bytes)
+2026-11-30 20:06:46,698 INFO silver: gravado silver/colecao/group_id=23821/colecao.parquet (1626 bytes)
+2026-11-30 20:06:46,721 INFO silver: gravado silver/preco_diario/group_id=23821/data=2026-11-30/preco.parquet (10766 bytes)
+2026-11-30 20:06:46,745 INFO silver: gravado silver/produto/group_id=23821/produto.parquet (20299 bytes)

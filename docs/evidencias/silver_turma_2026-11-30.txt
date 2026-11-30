@@ -1,0 +1,42 @@
+DESCRIBE silver/preco_diario da PRE (lida do lake):
+   data DATE
+   product_id INTEGER
+   group_id BIGINT
+   acabamento VARCHAR
+   market_price DOUBLE
+   low_price DOUBLE
+   mid_price DOUBLE
+   high_price DOUBLE
+   moeda VARCHAR
+   fonte VARCHAR
+   chave_raw VARCHAR
+
+Consulta da turma (curinga s3://tcg/silver/preco_diario/*/*/*.parquet):
+   (23237, 1149, 3, datetime.date(2026, 11, 27), datetime.date(2026, 11, 29))
+   (23821, 497, 1, datetime.date(2026, 11, 30), datetime.date(2026, 11, 30))
+   (24269, 5798, 13, datetime.date(2026, 11, 3), datetime.date(2026, 11, 15))
+   (24325, 5248, 12, datetime.date(2026, 11, 17), datetime.date(2026, 11, 29))
+   (24380, 2436, 7, datetime.date(2026, 11, 17), datetime.date(2026, 11, 27))
+   (24541, 7896, 12, datetime.date(2026, 11, 14), datetime.date(2026, 11, 29))
+   (24688, 884, 4, datetime.date(2026, 11, 26), datetime.date(2026, 11, 29))
+
+Coleções na silver/colecao:
+   (23237, 'MEW', 'SV: Scarlet & Violet 151', datetime.date(2023, 9, 22), 'De Lucca')
+   (23821, 'PRE', 'SV: Prismatic Evolutions', datetime.date(2025, 1, 17), 'Miqueias Dutra')
+   (24269, 'DRI', 'SV10: Destined Rivals', datetime.date(2025, 5, 30), 'Augusto')
+   (24325, 'BLK', 'SV: Black Bolt', datetime.date(2025, 7, 18), 'Gabriel_Cabral')
+   (24380, 'MEG', 'ME01: Mega Evolution', datetime.date(2025, 9, 26), 'Douglas Proença')
+   (24541, 'ASC', 'ME: Ascended Heroes', datetime.date(2026, 1, 30), 'Kauê Douglas')
+   (24688, 'PBL', 'ME05: Pitch Black', datetime.date(2026, 7, 17), 'Gabriel Moretim')
+
+PRE: 5 cartas mais caras em 30/11 (USD):
+   ('Umbreon ex - 161/131', 'Special Illustration Rare', 'Holofoil', 1082.37)
+   ('Sylveon ex - 156/131', 'Special Illustration Rare', 'Holofoil', 350.46)
+   ('Leafeon ex - 144/131', 'Special Illustration Rare', 'Holofoil', 235.62)
+   ('Glaceon ex - 150/131', 'Special Illustration Rare', 'Holofoil', 207.17)
+   ('Espeon ex - 155/131', 'Special Illustration Rare', 'Holofoil', 206.34)
+
+DESCRIBE sem hive_partitioning (tipo gravado no arquivo):
+  preco_diario [('data', 'DATE'), ('product_id', 'INTEGER'), ('group_id', 'INTEGER'), ('acabamento', 'VARCHAR'), ('market_price', 'DOUBLE'), ('low_price', 'DOUBLE'), ('mid_price', 'DOUBLE'), ('high_price', 'DOUBLE'), ('moeda', 'VARCHAR'), ('fonte', 'VARCHAR'), ('chave_raw', 'VARCHAR')]
+  cambio_diario [('data', 'DATE'), ('cotacao_compra', 'DOUBLE'), ('cotacao_venda', 'DOUBLE'), ('data_hora_cotacao', 'TIMESTAMP'), ('boletim', 'VARCHAR'), ('chave_raw', 'VARCHAR')]
+  colecao [('group_id', 'INTEGER'), ('nome', 'VARCHAR'), ('sigla', 'VARCHAR'), ('data_lancamento', 'DATE'), ('responsavel', 'VARCHAR')]

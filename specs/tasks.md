@@ -16,10 +16,10 @@ Cada tarefa é pequena, atende um requisito e tem o teste que a verifica. Estado
 ## Fase 2 — Silver
 | ID | Tarefa | Requisito | Verificação | Estado |
 |---|---|---|---|---|
-| T-08 | Modelos Pydantic das 5 tabelas do contrato | RF-06, RF-07 | `tests/unidade/test_modelos.py` | ☐ |
-| T-09 | Parsers bruto → silver (produto: carta/selado, raridade, número; preço por acabamento; PTAX fechamento; CDI) | RF-06, RF-08 | `tests/unidade/test_parsers.py` | ☐ |
-| T-10 | Quarentena com motivo e contagem no log | RF-07 | `tests/unidade/test_quarentena.py` | ☐ |
-| T-11 | Gravação Parquet tipado e conferência do contrato com DESCRIBE | RF-06 | `tests/unidade/test_contrato_silver.py` | ☐ |
+| T-08 | Modelos Pydantic das 5 tabelas do contrato | RF-06, RF-07 | `tests/unidade/test_modelos.py` | ☑ |
+| T-09 | Parsers bruto → silver (produto: carta/selado, raridade, número; preço por acabamento; PTAX fechamento; CDI) | RF-06, RF-08 | `tests/unidade/test_parsers.py` | ☑ |
+| T-10 | Quarentena com motivo e contagem no log | RF-07 | `tests/unidade/test_quarentena.py` | ☑ |
+| T-11 | Gravação Parquet tipado e conferência do contrato com DESCRIBE | RF-06 | `tests/unidade/test_contrato_silver.py` | ☑ |
 
 ## Fase 3 — Gold
 | ID | Tarefa | Requisito | Verificação | Estado |

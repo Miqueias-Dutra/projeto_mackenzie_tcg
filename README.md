@@ -28,11 +28,19 @@ cp .env.example .env               # preencha S3_ACCESS_KEY e S3_SECRET_KEY (val
 uv sync                            # instala as dependências travadas no uv.lock
 uv run python -m coleta.coletor    # coleta do dia (UTC) para o bruto; rodar de novo não altera nada
 uv run python -m coleta.coletor --data 2026-11-30   # dia específico
+uv run python -m silver.construir --seco            # constrói a silver e confere o contrato, sem gravar
+uv run python -m silver.construir                   # reconstrói a silver da PRE a partir do bruto
 uv run pytest -rs                  # unidade + integração (VCR; Testcontainers se houver Docker)
 ```
 
+A silver é derivada: cada execução lê todo o bruto da coleção e regrava as 5 tabelas do contrato comum
+(`colecao`, `produto`, `preco_diario`, `cambio_diario`, `cdi_diario`). Antes de gravar, cada Parquet é lido com o
+DuckDB e o `DESCRIBE` é comparado com o contrato. Registros inválidos vão para
+`quarentena/group_id=23821/silver_<tabela>.jsonl`, com o motivo e a chave do bruto.
+
 ### Agendamento
-`.github/workflows/coleta_diaria.yml` roda às 22h UTC e de novo às 23h30 UTC (segunda chance; idempotente).
+`.github/workflows/coleta_diaria.yml` roda às 22h UTC e de novo às 23h30 UTC (segunda chance; idempotente):
+coleta o dia e, em seguida, reconstrói a silver.
 Também pode ser disparado à mão em *Actions → Coleta diária → Run workflow*, com uma data opcional.
 As credenciais vêm dos *repository secrets* `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET`.
 
