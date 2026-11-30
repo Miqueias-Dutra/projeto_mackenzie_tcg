@@ -1,0 +1,60 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - application/json
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - olinda.bcb.gov.br
+      user-agent:
+      - colecao-pre/1.0
+    method: GET
+    uri: https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaDia(moeda=@moeda,dataCotacao=@dataCotacao)?@moeda='USD'&@dataCotacao='10-12-2026'&$format=json
+  response:
+    body:
+      string: '{"@odata.context":"https://was-p.bcnet.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata$metadata#_CotacaoMoedaDia","value":[]}'
+    headers:
+      connection:
+      - keep-alive
+      content-language:
+      - en-US
+      content-type:
+      - application/json;charset=UTF-8;odata.metadata=minimal
+      date:
+      - Mon, 30 Nov 2026 22:43:59 GMT
+      expires:
+      - '0'
+      odata-version:
+      - '4.0'
+      pragma:
+      - no-cache
+      set-cookie:
+      - JSESSIONID=0000G4LXM7if7cvn3x5p_FajFzT:1dof85j5r; Path=/; HttpOnly
+      - BIGipServer~was_p_as3~was_p~pool_was_443_p=1020268972.47873.0000; path=/;
+        Httponly; Secure
+      - TS013694c2=012e4f88b3a65ec54530c27ac01ac914d6aca954ed44da2e5e6661a9d6d39b199fd2ddbba752a4653b752d42ec68f6db4048faf372;
+        Path=/
+      strict-transport-security:
+      - max-age=31536000 ; includeSubDomains
+      transfer-encoding:
+      - chunked
+      x-application-context:
+      - application
+      x-azure-ref:
+      - 20261130T224359Z-17d58d776b48jkw9hC1SAO2xh00000001dt000000000579b
+      x-cache:
+      - CONFIG_NOCACHE
+      x-content-type-options:
+      - nosniff
+      x-frame-options:
+      - DENY
+      x-xss-protection:
+      - 1; mode=block
+    status:
+      code: 200
+      message: OK
+version: 1

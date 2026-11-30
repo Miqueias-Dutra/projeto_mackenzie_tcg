@@ -1,0 +1,56 @@
+interactions:
+- request:
+    body: ''
+    headers:
+      accept:
+      - application/json
+      accept-encoding:
+      - gzip, deflate
+      connection:
+      - keep-alive
+      host:
+      - api.bcb.gov.br
+      user-agent:
+      - colecao-pre/1.0
+    method: GET
+    uri: https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial=11/10/2026&dataFinal=21/10/2026
+  response:
+    body:
+      string: '[{"data":"13/10/2026","valor":"0.050788"},{"data":"14/10/2026","valor":"0.050788"},{"data":"15/10/2026","valor":"0.050788"},{"data":"16/10/2026","valor":"0.050788"},{"data":"19/10/2026","valor":"0.050788"},{"data":"20/10/2026","valor":"0.050788"},{"data":"21/10/2026","valor":"0.050788"}]'
+    headers:
+      accept-ranges:
+      - bytes
+      access-control-allow-origin:
+      - '*'
+      cache-control:
+      - public, max-age=900
+      - private
+      connection:
+      - keep-alive
+      content-length:
+      - '288'
+      content-type:
+      - application/json; charset=utf-8
+      correlation-id:
+      - 219ca203-ad02-405b-9a7c-e8a4bd36f93e
+      date:
+      - Mon, 30 Nov 2026 22:43:59 GMT
+      etag:
+      - W/"120-R3qe1DRYJ5Vy28Rtsp85XdnCMt8"
+      set-cookie:
+      - a1ca1e8953c27858420b181ccf940a64=a035364352eb5c6836a104c1b6e06269; path=/;
+        HttpOnly; Secure; SameSite=None
+      - BIGipServer~cloud_p_as3~ocp~pool_cloud_443_p=187109804.47873.0000; path=/;
+        Httponly; Secure
+      - TS01912a8f=012e4f88b3e2602cf35d9f7786e4db54fd6224f475a8d9386c54a9f851597c4ecf2abefe5a56e0493f2018b94300fa8cabe5501ef6;
+        Path=/
+      x-azure-ref:
+      - 20261130T224359Z-17b7685d46fnqz2lhC1GRU1mv00000001qag000000001hyt
+      x-cache:
+      - CONFIG_NOCACHE
+      x-content-type-options:
+      - nosniff
+    status:
+      code: 200
+      message: OK
+version: 1
