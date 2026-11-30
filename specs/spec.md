@@ -12,13 +12,13 @@ Então busca `groups`, `{groupId}/products` e `{groupId}/prices` da categoria 3 
 
 **RF-02 — Bruto imutável** (OBJ-01, OBJ-06)
 Dado uma resposta recebida no dia D,
-Quando o gravador grava em `raw/tcgplayer/group_id=23821/data=D/{products|prices}.json`,
+Quando o gravador grava em `raw/tcgplayer/group_id=23821/data=D/{groups|products|prices}.json` (`groups.json` alimenta `silver/colecao` com nome, sigla e data de lançamento),
 Então os bytes gravados são idênticos aos recebidos; e, se a chave já existir, o gravador **recusa** a gravação, registra "já existe" no log e não altera o objeto.
 
 **RF-03 — PTAX no bruto** (OBJ-02)
 Dado o dia D,
 Quando o coletor consulta `CotacaoMoedaDia` (USD) da PTAX,
-Então grava a resposta original com todos os boletins em `raw/bcb_ptax/group_id=23821/data=D/cotacao.json`, com a mesma regra de não sobrescrita.
+Então grava a resposta original com todos os boletins em `raw/bcb_ptax/group_id=23821/data=D/cotacao.json`, com a mesma regra de não sobrescrita. A API chama o boletim de fechamento de `"Fechamento PTAX"`; a silver o normaliza para `Fechamento`, como pede o contrato.
 
 **RF-04 — CDI no bruto** (OBJ-05)
 Dado o dia D,
