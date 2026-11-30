@@ -29,6 +29,7 @@ only-include = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "--import-mode=importlib"
 markers = [
     "integracao: testes que usam VCR ou Docker (Testcontainers)",
 ]
