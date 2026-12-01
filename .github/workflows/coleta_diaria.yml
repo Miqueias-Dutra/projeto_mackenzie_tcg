@@ -49,9 +49,9 @@ jobs:
             uv run --no-dev python -m coleta.coletor
           fi
 
-      # T-11 — RF-06: a silver é derivada do bruto; reconstruída todo dia para os colegas lerem a série atualizada.
-      # Roda mesmo se uma fonte falhou na coleta (o que já está no bruto continua válido).
-      - name: Construir a silver
+      # T-15 — RNF-02: silver e gold são derivadas do bruto; reconstruídas todo dia (silver para os colegas, gold para
+      # o dashboard). Roda mesmo se uma fonte falhou na coleta (o que já está no bruto continua válido).
+      - name: Reprocessar silver e gold
         if: ${{ !cancelled() }}
         env:
           S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
@@ -60,4 +60,4 @@ jobs:
           S3_REGION: ${{ secrets.S3_REGION }}
           S3_BUCKET: ${{ secrets.S3_BUCKET }}
           PYTHONUTF8: "1"
-        run: uv run --no-dev python -m silver.construir
+        run: uv run --no-dev python -m lakehouse.reprocessar
