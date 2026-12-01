@@ -32,6 +32,8 @@ uv run python -m coleta.arquivo_tcgcsv --inicio 2026-11-03 --fim 2026-11-29 --se
 uv run python -m coleta.arquivo_tcgcsv --inicio 2026-11-03 --fim 2026-11-29         # baixa só datas novas
 uv run python -m silver.construir --seco            # constrói a silver e confere o contrato, sem gravar
 uv run python -m silver.construir                   # reconstrói a silver da PRE a partir do bruto
+uv run python -m gold.construir --seco              # gold (esquema estrela) + testes sobre o lote, sem gravar
+uv run python -m lakehouse.reprocessar              # um comando: bruto → silver → gold (regrava, sem duplicar)
 uv run pytest -rs                  # unidade + integração (VCR; Testcontainers se houver Docker)
 ```
 
@@ -42,7 +44,7 @@ DuckDB e o `DESCRIBE` é comparado com o contrato. Registros inválidos vão par
 
 ### Agendamento
 `.github/workflows/coleta_diaria.yml` roda às 22h UTC e de novo às 23h30 UTC (segunda chance; idempotente):
-coleta o dia e, em seguida, reconstrói a silver.
+coleta o dia e, em seguida, reconstrói silver e gold (`lakehouse.reprocessar`).
 Também pode ser disparado à mão em *Actions → Coleta diária → Run workflow*, com uma data opcional.
 As credenciais vêm dos *repository secrets* `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION`, `S3_BUCKET`.
 

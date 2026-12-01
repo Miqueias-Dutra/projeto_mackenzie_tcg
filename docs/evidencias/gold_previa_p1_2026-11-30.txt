@@ -1,0 +1,17 @@
+Câmbio: [(datetime.date(2026, 11, 3), datetime.date(2026, 11, 30), 5.4935, 5.5501)]
+
+P1 — 125 cartas acima de US$ 1 em 03/11. 5 maiores QUEDAS em R$:
+                          nome acabamento  usd_inicial  usd_final   r_brl  efeito_carta  efeito_cambio  efeito_cruzado
+          Jolteon ex - 030/131   Holofoil         3.81       2.44 -0.3530       -0.3596         0.0103         -0.0037
+          Glaceon ex - 026/131   Holofoil         2.72       1.83 -0.3203       -0.3272         0.0103         -0.0034
+Teal Mask Ogerpon ex - 012/131   Holofoil         2.62       1.83 -0.2943       -0.3015         0.0103         -0.0031
+          Leafeon ex - 006/131   Holofoil         3.95       2.81 -0.2813       -0.2886         0.0103         -0.0030
+   Eevee (Master Ball Pattern)   Holofoil        12.81       9.32 -0.2649       -0.2724         0.0103         -0.0028
+
+5 maiores ALTAS em R$:
+                          nome acabamento  usd_inicial  usd_final  r_brl  efeito_carta  efeito_cambio  efeito_cruzado
+ Dipplin (Master Ball Pattern)   Holofoil         2.46       4.15 0.7044        0.6870         0.0103          0.0071
+  Applin (Master Ball Pattern)   Holofoil         1.18       1.71 0.4641        0.4492         0.0103          0.0046
+    Espeon (Poke Ball Pattern)   Holofoil         1.92       2.44 0.2839        0.2708         0.0103          0.0028
+     Eevee (Poke Ball Pattern)   Holofoil         1.26       1.58 0.2669        0.2540         0.0103          0.0026
+Hawlucha (Master Ball Pattern)   Holofoil         1.08       1.33 0.2442        0.2315         0.0103          0.0024

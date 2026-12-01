@@ -24,11 +24,11 @@ Cada tarefa é pequena, atende um requisito e tem o teste que a verifica. Estado
 ## Fase 3 — Gold
 | ID | Tarefa | Requisito | Verificação | Estado |
 |---|---|---|---|---|
-| T-12 | Esquema estrela no DuckDB sobre a silver da turma | RF-09 | `tests/unidade/test_gold.py` | ☐ |
-| T-13 | Conversão ASOF com teste da semana 09/10–13/10/2026 | RF-10 | `tests/unidade/test_asof.py` | ☐ |
-| T-14 | Decomposição carta × câmbio × cruzado | RF-11 | `tests/unidade/test_decomposicao.py` | ☐ |
-| T-15 | Comando único de reprocessamento sem duplicatas | RNF-02 | `tests/integracao/test_reprocessar.py` | ☐ |
-| T-16 | Testes sobre o lote antes de publicar a gold (unicidade, consistência) | RF-09 | `tests/unidade/test_lote.py` | ☐ |
+| T-12 | Esquema estrela no DuckDB sobre a silver da turma | RF-09 | `tests/unidade/test_gold.py` | ☑ |
+| T-13 | Conversão ASOF com teste da semana 09/10–13/10/2026 | RF-10 | `tests/unidade/test_asof.py` | ☑ |
+| T-14 | Decomposição carta × câmbio × cruzado | RF-11 | `tests/unidade/test_decomposicao.py` | ☑ |
+| T-15 | Comando único de reprocessamento sem duplicatas | RNF-02 | `tests/integracao/test_reprocessar.py` | ☑ |
+| T-16 | Testes sobre o lote antes de publicar a gold (unicidade, consistência) | RF-09 | `tests/unidade/test_lote.py` | ☑ |
 
 ## Fase 4 — Dashboard e desafio
 | ID | Tarefa | Requisito | Verificação | Estado |
