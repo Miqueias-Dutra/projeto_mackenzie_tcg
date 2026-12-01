@@ -63,6 +63,7 @@ flowchart TB
 | Silver e gold derivadas, reconstruídas do bruto por um comando | RNF-02 | Separar fonte de verdade de visões derivadas | ADR-002 (a escrever) |
 | Esquema estrela no DuckDB com fato de preço diário | RF-09..RF-17 | Modelagem dimensional | ADR-003 |
 | ASOF JOIN para a última PTAX conhecida | RF-10 | Sem informação do futuro | ADR-004 |
+| Definição operacional das métricas P1–P5 (painel fixo, um exemplar por carta) | RF-12..RF-17 | Regras explícitas e testáveis | ADR-005 |
 | Agendamento no GitHub Actions; segredos em *repository secrets* | RF-01, RNF-03 | Vínculo em tempo de configuração | ADR-005 (a escrever) |
 | Streaming (fila) fora do escopo | — | Persona consulta 1x/dia; fonte muda 1x/dia | — |
 
