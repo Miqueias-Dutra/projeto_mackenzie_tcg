@@ -37,6 +37,20 @@ uv run python -m lakehouse.reprocessar              # um comando: bruto → silv
 uv run pytest -rs                  # unidade + integração (VCR; Testcontainers se houver Docker)
 ```
 
+### Dashboard
+```bash
+uv run streamlit run dashboard/app.py                              # lê a gold no lake (precisa do .env)
+uv run python -m gold.snapshot                                     # copia a gold para dados_locais/
+uv run streamlit run dashboard/app.py -- --base dados_locais       # lê a cópia local (sem credenciais)
+```
+Abas: (1) altas e baixas com a decomposição carta × câmbio × cruzado, (2) selado × avulso, (3) coleções da turma
+com a PTAX, (4) concentração do valor por raridade, (5) risco × retorno. Chave BRL/USD na barra lateral; filtros de
+preço mínimo sempre em US$. Definições das métricas no [ADR-005](docs/adr/ADR-005-definicao-das-metricas-das-perguntas.md).
+
+> **Ao ler a gold ou a silver pelo DuckDB**, use `hive_partitioning=false`: as pastas `group_id=<g>/` fazem o
+> DuckDB substituir a coluna `group_id` pelo valor do caminho (na gold, que tem todas as coleções, isso troca o
+> `group_id` de todas as linhas).
+
 A silver é derivada: cada execução lê todo o bruto da coleção e regrava as 5 tabelas do contrato comum
 (`colecao`, `produto`, `preco_diario`, `cambio_diario`, `cdi_diario`). Antes de gravar, cada Parquet é lido com o
 DuckDB e o `DESCRIBE` é comparado com o contrato. Registros inválidos vão para

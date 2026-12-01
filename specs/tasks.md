@@ -33,8 +33,8 @@ Cada tarefa é pequena, atende um requisito e tem o teste que a verifica. Estado
 ## Fase 4 — Dashboard e desafio
 | ID | Tarefa | Requisito | Verificação | Estado |
 |---|---|---|---|---|
-| T-17 | Consultas das perguntas P1–P5 | RF-12..RF-16 | `tests/unidade/test_perguntas.py` | ☐ |
-| T-18 | Dashboard Streamlit com BRL/USD, imagens e links | RF-12..RF-17 | captura em `docs/evidencias/` | ☐ |
+| T-17 | Consultas das perguntas P1–P5 | RF-12..RF-16 | `tests/unidade/test_perguntas.py` | ☑ |
+| T-18 | Dashboard Streamlit com BRL/USD, imagens e links | RF-12..RF-17 | captura em `docs/evidencias/` | ☑ |
 | T-19 | ADR da carteira própria (commit antes do cálculo) | RF-18 | `git log` | ☐ |
 | T-20 | Cinco carteiras e métricas (retorno, excesso sobre CDI, perda máxima, dias com preço carregado) | RF-18 | `tests/unidade/test_carteira.py` (inclui teste de "sem futuro") | ☐ |
 | T-21 | Gravação em `gold_turma` e placar da turma | RF-19 | `tests/unidade/test_contrato_carteira.py` | ☐ |
