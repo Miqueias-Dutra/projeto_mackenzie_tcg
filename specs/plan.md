@@ -61,8 +61,8 @@ flowchart TB
 | Chave do bruto determinada por coleção + data + nome fixo; gravação condicional (verifica existência e envia `If-None-Match: *`) | RF-02, RNF-01, RNF-07 | Idempotência; recusa de sobrescrita | ADR-001 |
 | Repetição com espera crescente e pausa mínima entre chamadas | RF-01, RNF-04, RNF-05 | Retry com backoff; limitação de taxa | ADR-001 |
 | Silver e gold derivadas, reconstruídas do bruto por um comando | RNF-02 | Separar fonte de verdade de visões derivadas | ADR-002 (a escrever) |
-| Esquema estrela no DuckDB com fato de preço diário | RF-09..RF-17 | Modelagem dimensional | ADR-003 (a escrever) |
-| ASOF JOIN para a última PTAX conhecida | RF-10 | Sem informação do futuro | ADR-004 (a escrever) |
+| Esquema estrela no DuckDB com fato de preço diário | RF-09..RF-17 | Modelagem dimensional | ADR-003 |
+| ASOF JOIN para a última PTAX conhecida | RF-10 | Sem informação do futuro | ADR-004 |
 | Agendamento no GitHub Actions; segredos em *repository secrets* | RF-01, RNF-03 | Vínculo em tempo de configuração | ADR-005 (a escrever) |
 | Streaming (fila) fora do escopo | — | Persona consulta 1x/dia; fonte muda 1x/dia | — |
 

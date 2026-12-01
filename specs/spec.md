@@ -52,7 +52,7 @@ Então o campo fica nulo e não entra em médias nem em variações.
 **RF-09 — Esquema estrela** (OBJ-04)
 Dado a silver de todas as coleções do lake,
 Quando a gold é construída no DuckDB,
-Então existem `fato_preco_diario`, `dim_produto`, `dim_colecao`, `dim_data`, `dim_acabamento` e `fato_cambio_diario`, lidas com curinga sobre `silver/*/*`.
+Então existem `fato_preco_diario`, `dim_produto`, `dim_colecao`, `dim_data`, `dim_acabamento` e `fato_cambio_diario`, lidas com curinga sobre `silver/*/*`, gravadas em `gold/group_id=23821/`, com a ordem de raridade e a categoria de selado do ADR-003; e um teste sobre o lote reprova a publicação se a fato tiver chave (data, coleção, produto, acabamento) repetida, preço negativo, `data_ptax` posterior à data ou `market_price_brl` diferente de `market_price × cotacao_venda`.
 
 **RF-10 — Conversão para reais sem futuro** (OBJ-02)
 Dado um preço do dia D,
