@@ -50,10 +50,19 @@ def carregar_silver(con: duckdb.DuckDBPyConnection, base: str, group_id: int) ->
     con.execute(f"CREATE OR REPLACE VIEW s_preco AS SELECT * FROM {_ler(base, 'silver/preco_diario/*/*/*.parquet')}")
     con.execute(f"CREATE OR REPLACE VIEW s_produto AS SELECT * FROM {_ler(base, 'silver/produto/*/*.parquet')}")
     con.execute(f"CREATE OR REPLACE VIEW s_colecao AS SELECT * FROM {_ler(base, 'silver/colecao/*/*.parquet')}")
-    con.execute("CREATE OR REPLACE VIEW s_cambio AS SELECT * FROM "
-                f"{_ler(base, f'silver/cambio_diario/group_id={group_id}/*.parquet')}")
-    con.execute("CREATE OR REPLACE VIEW s_cdi AS SELECT * FROM "
-                f"{_ler(base, f'silver/cdi_diario/group_id={group_id}/*.parquet')}")
+    vazias = {  # se a partição ainda não existe, a view fica vazia (BRL nulo / CDI 0), sem derrubar a gold
+        "s_cambio": "SELECT NULL::DATE AS data, NULL::DOUBLE AS cotacao_compra, NULL::DOUBLE AS cotacao_venda "
+                    "WHERE false",
+        "s_cdi": "SELECT NULL::DATE AS data, NULL::DOUBLE AS taxa_dia WHERE false",
+    }
+    for view, tabela in (("s_cambio", "cambio_diario"), ("s_cdi", "cdi_diario")):
+        try:
+            con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM "
+                        f"{_ler(base, f'silver/{tabela}/group_id={group_id}/*.parquet')}")
+            con.execute(f"SELECT 1 FROM {view} LIMIT 0")
+        except duckdb.IOException:
+            log.warning("silver/%s/group_id=%s ausente: %s vazia", tabela, group_id, view)
+            con.execute(f"CREATE OR REPLACE VIEW {view} AS {vazias[view]}")
 
 
 def construir_gold(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
