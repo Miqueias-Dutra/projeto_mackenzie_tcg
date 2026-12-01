@@ -74,3 +74,19 @@ def test_fato_traz_as_duas_colecoes_com_brl(gold):
     assert con.execute("SELECT DISTINCT group_id FROM fato_preco_diario ORDER BY 1").fetchall() == [(PRE,), (DRI,)]
     brl = con.execute("SELECT market_price_brl FROM fato_preco_diario WHERE product_id=6 AND data=?", [D2]).fetchone()
     assert brl[0] == pytest.approx(250.0 * 5.31)
+
+
+def test_gold_lida_da_pasta_group_id_mantem_o_group_id_de_cada_colecao(gold, tmp_path):
+    """Regressão: com detecção hive, o DuckDB trocava group_id de todas as linhas pelo valor da pasta."""
+    from gold.conexao import carregar_gold
+    from gold.construir import exportar
+
+    con, _ = gold
+    for chave, corpo in exportar(con, PRE).items():
+        destino = tmp_path / chave
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes(corpo)
+    leitura = duckdb.connect()
+    carregar_gold(leitura, tmp_path.as_posix(), PRE)
+    assert leitura.execute("SELECT DISTINCT group_id FROM fato_preco_diario ORDER BY 1").fetchall() == [(PRE,), (DRI,)]
+    assert leitura.execute("SELECT sigla FROM dim_colecao WHERE group_id = ?", [PRE]).fetchone() == ("PRE",)
