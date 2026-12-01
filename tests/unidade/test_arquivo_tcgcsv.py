@@ -60,15 +60,20 @@ def test_colecao_ausente_no_arquivo_e_falha_e_nada_e_inventado():
 
 
 def test_preenche_grava_no_bruto_do_arquivo_e_anota_o_registro(tmp_path):
+    import hashlib
+
     chamadas = []
-    cliente = cliente_que_serve({f"prices-{D1}.ppmd.7z": montar_7z(D1)}, chamadas)
+    arquivo = montar_7z(D1)  # gerado uma vez: o .7z guarda horário, então dois arquivos diferem em bytes
+    cliente = cliente_que_serve({f"prices-{D1}.ppmd.7z": arquivo}, chamadas)
     s3 = S3()
     resultado = arq.preencher(cliente, GravadorRaw(s3, "tcg", G), G, [D1],
                               cache=tmp_path / "cache", registro=tmp_path / "registro.csv")
     chave = f"raw/tcgcsv_archive/group_id={G}/data=2026-11-03/prices.json"
     assert resultado == {chave: "gravado"}
     assert s3.objetos[chave] == PRICES_PRE
-    assert arq.ler_registro(tmp_path / "registro.csv")["2026-11-03"]["bytes"] == str(len(montar_7z(D1)))
+    anotado = arq.ler_registro(tmp_path / "registro.csv")["2026-11-03"]
+    assert anotado["bytes"] == str(len(arquivo))
+    assert anotado["sha256"] == hashlib.sha256(arquivo).hexdigest()
 
 
 def test_nao_baixa_de_novo_uma_data_registrada(tmp_path):
