@@ -24,7 +24,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  subgraph gh["GitHub Actions (cron diário 22h UTC)"]
+  subgraph gh["GitHub Actions (21h, 23h, 02h e 05h UTC)"]
     col["Coletor<br/>src/coleta"]
     rep["Reprocessamento<br/>src/lakehouse"]
   end

@@ -2,7 +2,7 @@
 
 | ID | Objetivo | Métrica de sucesso | Perguntas / desafio |
 |---|---|---|---|
-| OBJ-01 | Construir uma série diária de preços da PRE sem lacunas não declaradas | 1 coleta por dia desde 30/11/2026 até a entrega; 100% dos dias sem coleta declarados no README; 0 valores inventados | base de todas |
+| OBJ-01 | Construir uma série diária de preços da PRE sem lacunas não declaradas | 1 publicação por dia desde 03/11/2026 até a entrega (03–29/11 e 01–10/12 pelo arquivo histórico do TCGCSV, 30/11 e a partir de 11/12 pela coleta própria — ADR-006); 100% dos dias sem coleta declarados no README; 0 valores inventados | base de todas |
 | OBJ-02 | Mostrar o valor em reais de forma auditável, separando efeito da carta e efeito do câmbio | Todo valor em BRL refazível à mão com `market_price`, `cotacao_venda` e `data_ptax`; decomposição fecha (1+r_brl) = (1+r_usd)(1+r_cambio) com erro < 1e-9 | P1, P3 |
 | OBJ-03 | Comparar selado com cartas avulsas dentro da PRE | Índices base 100 de selados e de cartas Double Rare+ calculados para todos os dias com preço | P2 |
 | OBJ-04 | Comparar a PRE com as coleções da turma e mostrar concentração de valor e risco | Gold lida sobre a silver de todas as coleções disponíveis no lake; P3, P4 e P5 com todas as coleções que seguem o contrato | P3, P4, P5 |

@@ -1,6 +1,6 @@
 # ADR-001 — Bruto imutável com chave determinística e coleta resiliente
 
-- **Status:** aceito (30/11/2026)
+- **Status:** aceito (30/11/2026); **a regra da data `D` da chave foi substituída pelo ADR-006 (10/12/2026)** — o resto continua válido
 - **Requisitos:** RF-01, RF-02, RF-03, RF-04, RNF-01, RNF-04, RNF-05, RNF-07
 - **Cenários ATAM:** C-01 (continuidade da série), C-02 (coleta repetida no mesmo dia)
 
@@ -19,7 +19,9 @@ e uma coleta repetida (retry manual, reexecução do job) não pode duplicar nem
 - O gravador faz `HEAD` na chave; se existir, recusa e registra "já existe". Se não existir, grava os bytes recebidos sem alteração, com `If-None-Match: *` como segunda barreira.
 - O gravador recusa chaves cujo `group_id` não seja o da coleção do projeto.
 - Cliente HTTP: User-Agent `colecao-pre/1.0`, pausa ≥ 100 ms, até 5 tentativas com espera exponencial (1, 2, 4, 8 s) para timeout, 429 e 5xx.
-- A data `D` da chave é a data UTC da execução; o job roda às 22h UTC, depois da atualização diária do TCGCSV.
+- ~~A data `D` da chave é a data UTC da execução; o job roda às 22h UTC, depois da atualização diária do TCGCSV.~~
+  **Substituído pelo ADR-006:** `D` é a data da publicação do TCGCSV (`last-updated.txt`), porque o agendador atrasou
+  execuções para depois da meia-noite UTC e antes da publicação seguinte.
 
 ## Consequências
 - (+) Repetir a coleta é seguro; a série não duplica; o bruto é auditável (`chave_raw` na silver aponta para o arquivo).
