@@ -70,6 +70,9 @@ class GravadorRaw:
                 return False
             raise
 
+    def ler(self, chave: str) -> bytes:
+        return self.s3.get_object(Bucket=self.bucket, Key=chave)["Body"].read()
+
     def gravar(self, chave: str, corpo: bytes, content_type: str | None = None) -> None:
         """Grava os bytes sem alteração. Recusa se a chave já existir (verificação + If-None-Match)."""
         self._validar(chave)

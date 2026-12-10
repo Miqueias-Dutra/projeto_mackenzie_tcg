@@ -24,6 +24,11 @@ class S3:
     def put_object(self, Bucket, Key, Body, ContentType, IfNoneMatch=None):
         self.objetos[Key] = Body
 
+    def get_object(self, Bucket, Key):
+        import io
+
+        return {"Body": io.BytesIO(self.objetos[Key])}
+
 
 TCG_OK = json.dumps({"success": True, "errors": [], "results": [{"groupId": 23821}]}).encode()
 PTAX_OK = b'{"value": [{"cotacaoVenda": 5.3, "tipoBoletim": "Fechamento PTAX"}]}'
@@ -124,3 +129,45 @@ def test_dia_passado_nao_consulta_tcgcsv_e_so_coleta_bcb():
     assert not any("/tcgplayer/" in k for k in s3.objetos)
     assert set(resultado) == {"raw/bcb_ptax/group_id=23821/data=2026-11-03/cotacao.json",
                               "raw/bcb_cdi/group_id=23821/data=2026-11-03/cdi.json"}
+
+
+def _so_ptax(corpo):
+    chamadas = []
+
+    def handler(req):
+        chamadas.append(str(req.url))
+        return httpx.Response(200, content=corpo) if "olinda" in req.url.host else httpx.Response(200, content=CDI_OK)
+
+    cliente = ClienteHTTP("colecao-pre/1.0", transport=httpx.MockTransport(handler), dormir=lambda s: None)
+    s3 = S3()
+    return cliente, GravadorRaw(s3, "tcg", 23821), s3
+
+
+PTAX_SEM_FECHAMENTO = b'{"value": [{"cotacaoVenda": 5.3, "tipoBoletim": "Abertura"}]}'
+PTAX_VAZIA = b'{"value": []}'
+K_PTAX = "raw/bcb_ptax/group_id=23821/data=2026-12-08"
+
+
+def test_ptax_do_proprio_dia_sem_fechamento_nao_e_gravada():
+    for corpo in (PTAX_VAZIA, PTAX_SEM_FECHAMENTO):
+        cliente, gravador, s3 = _so_ptax(corpo)
+        resultado = coletar_dia(cliente, gravador, 23821, date(2026, 12, 8), hoje_brasilia=date(2026, 12, 8))
+        assert resultado[f"{K_PTAX}/cotacao.json"] == "pendente"
+        assert not any("bcb_ptax" in k for k in s3.objetos)
+
+
+def test_dia_encerrado_sem_boletim_e_gravado_como_resposta_vazia():
+    cliente, gravador, s3 = _so_ptax(PTAX_VAZIA)  # sábado ou feriado
+    coletar_dia(cliente, gravador, 23821, date(2026, 12, 5), hoje_brasilia=date(2026, 12, 8))
+    assert s3.objetos["raw/bcb_ptax/group_id=23821/data=2026-12-05/cotacao.json"] == PTAX_VAZIA
+
+
+def test_cotacao_gravada_sem_fechamento_e_completada_em_arquivo_ao_lado():
+    cliente, gravador, s3 = _so_ptax(PTAX_OK)
+    s3.objetos[f"{K_PTAX}/cotacao.json"] = PTAX_VAZIA  # consultada antes das 13h (ADR-006)
+    resultado = coletar_dia(cliente, gravador, 23821, date(2026, 12, 8), hoje_brasilia=date(2026, 12, 10))
+    assert resultado[f"{K_PTAX}/cotacao_fechamento.json"] == GRAVADO
+    assert s3.objetos[f"{K_PTAX}/cotacao.json"] == PTAX_VAZIA  # o original não é tocado
+    assert s3.objetos[f"{K_PTAX}/cotacao_fechamento.json"] == PTAX_OK
+    segunda = coletar_dia(cliente, gravador, 23821, date(2026, 12, 8), hoje_brasilia=date(2026, 12, 10))
+    assert {v for k, v in segunda.items() if "bcb_ptax" in k} == {JA_EXISTE}

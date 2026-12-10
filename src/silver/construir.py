@@ -80,7 +80,8 @@ def construir(leitor: LeitorLake, group_id: int, responsavel: str) -> Silver:
     g = group_id
     tcg = leitor.listar(f"raw/tcgplayer/group_id={g}/")
     arquivo = leitor.listar(f"raw/tcgcsv_archive/group_id={g}/")
-    ptax = _por_nome(leitor.listar(f"raw/bcb_ptax/group_id={g}/"), "cotacao.json")
+    ptax = [c for c in leitor.listar(f"raw/bcb_ptax/group_id={g}/")
+            if c.endswith(("/cotacao.json", "/cotacao_fechamento.json"))]  # ADR-006
     cdi = _por_nome(leitor.listar(f"raw/bcb_cdi/group_id={g}/"), "cdi.json")
 
     lotes: dict[str, Lote] = defaultdict(Lote)

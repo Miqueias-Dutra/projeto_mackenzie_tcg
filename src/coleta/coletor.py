@@ -12,6 +12,7 @@ Código de saída 1 se alguma fonte falhou (o dia vira lacuna declarada; nada é
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from collections.abc import Callable
@@ -23,7 +24,7 @@ from coleta.http import ClienteHTTP, FalhaColeta
 
 log = logging.getLogger("coletor")
 
-GRAVADO, JA_EXISTE, FALHA = "gravado", "ja_existe", "falha"
+GRAVADO, JA_EXISTE, FALHA, PENDENTE = "gravado", "ja_existe", "falha", "pendente"
 
 
 def _coletar_fonte(gravador: GravadorRaw, chaves: dict[str, str],
@@ -64,8 +65,40 @@ def _coletar_tcgcsv(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int) 
     return dia, _coletar_fonte(gravador, chaves, buscar)
 
 
+def _hoje_brasilia() -> date:
+    from datetime import UTC, datetime, timedelta, timezone
+
+    return datetime.now(UTC).astimezone(timezone(timedelta(hours=-3))).date()  # Brasília, sem horário de verão
+
+
+def _tem_fechamento(corpo: bytes) -> bool:
+    return any(str(b.get("tipoBoletim", "")).startswith("Fechamento") for b in json.loads(corpo).get("value", []))
+
+
+def _coletar_ptax(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int, dia: date,
+                  hoje: date) -> dict[str, str]:
+    """ADR-006: não grava a PTAX do próprio dia sem o boletim de fechamento; completa um cotacao.json sem fechamento
+    gravando a consulta nova em cotacao_fechamento.json (o bruto não é sobrescrito)."""
+    chaves = [chave_raw("bcb_ptax", group_id, dia, n) for n in ("cotacao.json", "cotacao_fechamento.json")]
+    existentes = [c for c in chaves if gravador.existe(c)]
+    if any(_tem_fechamento(gravador.ler(c)) for c in existentes) or len(existentes) == len(chaves):
+        return {c: JA_EXISTE for c in existentes}
+    try:
+        corpo = fontes.buscar_ptax(cliente, dia)
+    except FalhaColeta as erro:
+        log.error("falha na PTAX de %s: %s", dia, erro)
+        return {chaves[len(existentes)]: f"{FALHA}: {erro}"}
+    if not _tem_fechamento(corpo) and (dia >= hoje or existentes):
+        # dia ainda aberto (o fechamento sai ~13h de Brasília) ou consulta que nada acrescenta: tenta depois
+        log.info("PTAX de %s sem boletim de fechamento: nada gravado", dia)
+        return {chaves[0]: JA_EXISTE} if existentes else {chaves[0]: PENDENTE}
+    destino = chaves[len(existentes)]
+    gravador.gravar(destino, corpo)
+    return {c: JA_EXISTE for c in existentes} | {destino: GRAVADO}
+
+
 def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int,
-                dia: date | None = None) -> dict[str, str]:
+                dia: date | None = None, hoje_brasilia: date | None = None) -> dict[str, str]:
     """Sem `dia`: coleta a publicação atual do TCGCSV e PTAX/CDI da mesma data.
     Com `dia` (preenchimento): só PTAX e CDI daquele dia — o TCGCSV só entrega a publicação atual."""
     resultado: dict[str, str] = {}
@@ -81,8 +114,7 @@ def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int,
     def k(fonte: str, nome: str) -> str:
         return chave_raw(fonte, group_id, dia, nome)
 
-    resultado |= _coletar_fonte(gravador, {"cotacao": k("bcb_ptax", "cotacao.json")},
-                                lambda: {"cotacao": fontes.buscar_ptax(cliente, dia)})
+    resultado |= _coletar_ptax(cliente, gravador, group_id, dia, hoje_brasilia or _hoje_brasilia())
     resultado |= _coletar_fonte(gravador, {"cdi": k("bcb_cdi", "cdi.json")},
                                 lambda: {"cdi": fontes.buscar_cdi(cliente, dia)})
     return resultado
