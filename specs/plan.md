@@ -64,6 +64,7 @@ flowchart TB
 | Esquema estrela no DuckDB com fato de preço diário | RF-09..RF-17 | Modelagem dimensional | ADR-003 |
 | ASOF JOIN para a última PTAX conhecida | RF-10 | Sem informação do futuro | ADR-004 |
 | Definição operacional das métricas P1–P5 (painel fixo, um exemplar por carta) | RF-12..RF-17 | Regras explícitas e testáveis | ADR-005 |
+| Data do bruto pela publicação da fonte; 4 horários por dia; correção de 01–10/12 pelo arquivo histórico | RF-01, RF-05 | Idempotência pela chave da publicação | ADR-006 |
 | Agendamento no GitHub Actions; segredos em *repository secrets* | RF-01, RNF-03 | Vínculo em tempo de configuração | ADR-005 (a escrever) |
 | Streaming (fila) fora do escopo | — | Persona consulta 1x/dia; fonte muda 1x/dia | — |
 
@@ -86,5 +87,5 @@ tests/unidade/  tests/integracao/  tests/cassettes/
 ```
 
 ## Agendamento
-Cron `0 22 * * *` (22h UTC): depois da atualização do TCGCSV (~20h UTC) e da PTAX de fechamento (~16h UTC).
+Crons `0 21`, `0 23`, `0 2` e `0 5` (UTC): o GitHub atrasa o `schedule`, então o job roda várias vezes e grava a publicação do dia uma única vez (data pela `last-updated.txt` do TCGCSV, ADR-006).
 O CDI de D só sai na manhã de D+1, por isso a janela de 10 dias: a coleta de D+1 traz o CDI de D.
