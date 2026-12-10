@@ -2,13 +2,17 @@
 name: Coleta diária
 
 on:
+  # ADR-006: o GitHub atrasa o schedule (até 14 h em dez/2026). O job roda 4 vezes; a data vem da publicação do
+  # TCGCSV (last-updated.txt), então a primeira execução depois da publicação (~20h06 UTC) grava e as outras não.
   schedule:
-    - cron: "0 22 * * *"   # 22h UTC: depois da atualização do TCGCSV (~20h UTC) e da PTAX de fechamento
-    - cron: "30 23 * * *"  # segunda chance no mesmo dia (C-01); idempotente, só grava o que faltar
+    - cron: "0 21 * * *"
+    - cron: "0 23 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       data:
-        description: "Dia da coleta (AAAA-MM-DD). Vazio = hoje em UTC."
+        description: "Só PTAX e CDI deste dia (AAAA-MM-DD). Vazio = publicação atual do TCGCSV."
         required: false
         default: ""
 
