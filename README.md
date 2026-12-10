@@ -67,10 +67,11 @@ As credenciais vêm dos *repository secrets* `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3
 |---|---|---|
 | 03/11 a 29/11/2026 | arquivo diário do TCGCSV (`uv run python -m coleta.arquivo_tcgcsv`) | histórico anterior à coleta própria: só os preços da PRE, bytes originais, em `raw/tcgcsv_archive/`; cada data baixada uma única vez (registro em `docs/evidencias/arquivo_tcgcsv_registro.csv`). PTAX e CDI desses dias pelo coletor (`--data`, que não consulta o TCGCSV para dias passados). |
 | 30/11/2026 | manual (curl) + coletor local | produtos e preços gravados à mão na reserva (`docs/evidencias/coleta_manual_2026-11-30.md`); groups, PTAX e CDI pelo coletor; segunda execução não alterou nada (`docs/evidencias/coleta_2026-11-30_*.log`). |
-| a partir de 01/12/2026 | GitHub Actions | coleta agendada |
+| 01/12 a 10/12/2026 | arquivo diário do TCGCSV (`--corrigir`) | **correção (ADR-006):** as coletas agendadas desses dias rodaram atrasadas e gravaram a publicação da véspera com a data do dia; a silver usa o arquivo histórico de cada data. As coletas com data errada continuam no bruto (`raw/tcgplayer/.../data=2026-12-01…10`), fora da silver. PTAX sem fechamento de 01, 04, 07, 08, 09 e 10/12 completada em `cotacao_fechamento.json`. Detalhes: `docs/evidencias/correcao_dezembro_2026-12-10.md`. |
+| a partir de 11/12/2026 | GitHub Actions, 4 horários por dia | data pela publicação do TCGCSV (`last_updated.txt` gravado junto) |
 
 ### Dias sem coleta
-Nenhum até agora. Todo dia sem coleta será listado aqui com a data e o motivo; nenhum valor é inventado ou interpolado.
+Nenhum: a série vai de 03/11 a 10/12/2026 sem lacuna (02/12, não capturado pela coleta agendada, veio do arquivo histórico). Todo dia sem coleta será listado aqui com a data e o motivo; nenhum valor é inventado ou interpolado.
 
 ## Limites do dado
 O `market_price` do TCGplayer vem de vendas recentes nos EUA, em dólar, sem separar condição, sem frete e sem taxas.

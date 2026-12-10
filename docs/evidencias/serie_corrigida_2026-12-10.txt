@@ -1,0 +1,16 @@
+Série da PRE na gold após a correção (ADR-006):
+   (datetime.date(2026, 11, 28), 'tcgcsv_archive', 497, 20821.49, datetime.date(2026, 11, 27), 5.543)
+   (datetime.date(2026, 11, 29), 'tcgcsv_archive', 497, 20773.69, datetime.date(2026, 11, 27), 5.543)
+   (datetime.date(2026, 11, 30), 'tcgcsv', 497, 20756.36, datetime.date(2026, 11, 30), 5.5501)
+   (datetime.date(2026, 12, 1), 'tcgcsv_archive', 497, 20762.31, datetime.date(2026, 12, 1), 5.5686)
+   (datetime.date(2026, 12, 2), 'tcgcsv_archive', 497, 20749.85, datetime.date(2026, 12, 2), 5.5912)
+   (datetime.date(2026, 12, 3), 'tcgcsv_archive', 497, 20762.55, datetime.date(2026, 12, 3), 5.6065)
+   (datetime.date(2026, 12, 4), 'tcgcsv_archive', 498, 21271.26, datetime.date(2026, 12, 4), 5.6934)
+   (datetime.date(2026, 12, 5), 'tcgcsv_archive', 498, 21218.65, datetime.date(2026, 12, 4), 5.6934)
+   (datetime.date(2026, 12, 6), 'tcgcsv_archive', 498, 21178.15, datetime.date(2026, 12, 4), 5.6934)
+   (datetime.date(2026, 12, 7), 'tcgcsv_archive', 498, 21144.58, datetime.date(2026, 12, 7), 5.6706)
+   (datetime.date(2026, 12, 8), 'tcgcsv_archive', 498, 21141.02, datetime.date(2026, 12, 8), 5.7726)
+   (datetime.date(2026, 12, 9), 'tcgcsv_archive', 498, 20613.56, datetime.date(2026, 12, 9), 5.6853)
+   (datetime.date(2026, 12, 10), 'tcgcsv_archive', 498, 20612.61, datetime.date(2026, 12, 10), 5.7344)
+Dias: (38, datetime.date(2026, 11, 3), datetime.date(2026, 12, 10))
+Dias sem PTAX própria (herdam a anterior): ['2026-11-07', '2026-11-08', '2026-11-14', '2026-11-15', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-28', '2026-11-29', '2026-12-05', '2026-12-06']

@@ -1,0 +1,18 @@
+2026-12-10 19:51:15,389 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-01/cotacao_fechamento.json (997 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-01/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-01/cotacao_fechamento.json
+2026-12-10 19:51:17,654 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-04/cotacao_fechamento.json (996 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-04/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-04/cotacao_fechamento.json
+2026-12-10 19:51:19,818 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-07/cotacao_fechamento.json (997 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-07/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-07/cotacao_fechamento.json
+2026-12-10 19:51:21,996 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-08/cotacao_fechamento.json (998 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-08/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-08/cotacao_fechamento.json
+2026-12-10 19:51:24,168 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-09/cotacao_fechamento.json (998 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-09/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-09/cotacao_fechamento.json
+2026-12-10 19:51:26,393 INFO coleta.gravador_raw: gravado raw/bcb_ptax/group_id=23821/data=2026-12-10/cotacao_fechamento.json (996 bytes)
+ja_existe  raw/bcb_ptax/group_id=23821/data=2026-12-10/cotacao.json
+gravado    raw/bcb_ptax/group_id=23821/data=2026-12-10/cotacao_fechamento.json

@@ -14,6 +14,14 @@ Prazo curto (entrega 12/12/2026), série que só cresce com coleta diária, repo
 | Interoperabilidade | Contrato da silver | C-04: colega grava `market_price` como texto | Alta × Média |
 | Exatidão | Câmbio | C-05: preço de sábado convertido com PTAX de segunda | Alta × Média |
 
+## Cenário C-06 — agendador atrasado (ocorreu em 01–10/12/2026)
+- **Fonte:** GitHub Actions (`schedule`)
+- **Estímulo:** a execução marcada para 22h UTC roda horas depois, antes da publicação do dia seguinte
+- **Artefato:** coletor diário
+- **Ambiente:** operação normal
+- **Resposta:** a data da chave vem da publicação do TCGCSV (`last-updated.txt`); se a publicação já está no bruto, nada é gravado
+- **Medida:** 0 arquivos com data diferente da publicação; teste sobre o lote reprova dois dias seguidos idênticos (ADR-006)
+
 ## Cenário C-01 — continuidade da série
 - **Fonte:** agendador do job
 - **Estímulo:** o TCGCSV responde 503 na execução das 22h UTC
