@@ -1,0 +1,12 @@
+Comparação SHA-256: coleta própria (raw/tcgplayer) × arquivo histórico (raw/tcgcsv_archive)
+coleta data=2026-11-30  sha=6e92cd8769d9  igual ao arquivo de: —
+coleta data=2026-12-01  sha=6e92cd8769d9  igual ao arquivo de: —
+coleta data=2026-12-02  sha=0d80212d573e  igual ao arquivo de: 2026-12-01
+coleta data=2026-12-03  sha=66671e2c3ee4  igual ao arquivo de: 2026-12-03
+coleta data=2026-12-04  sha=66671e2c3ee4  igual ao arquivo de: 2026-12-03
+coleta data=2026-12-05  sha=1ed5b95e3d76  igual ao arquivo de: 2026-12-04
+coleta data=2026-12-06  sha=ce2e1e0b55e6  igual ao arquivo de: 2026-12-05
+coleta data=2026-12-07  sha=90f24a19f72d  igual ao arquivo de: 2026-12-06
+coleta data=2026-12-08  sha=0365ffc4c2d0  igual ao arquivo de: 2026-12-07
+coleta data=2026-12-09  sha=ce77cc3046a7  igual ao arquivo de: 2026-12-08
+coleta data=2026-12-10  sha=512c0516ce32  igual ao arquivo de: 2026-12-09

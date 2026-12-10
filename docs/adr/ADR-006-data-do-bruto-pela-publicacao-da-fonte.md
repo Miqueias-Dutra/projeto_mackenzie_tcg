@@ -39,6 +39,14 @@ variações, a conversão pela PTAX do dia e o desafio da carteira.
   ("mesmo conteúdo do dia anterior"); na gold, a própria coleção não pode ter dois dias seguidos com todos os preços
   iguais (teste sobre o lote).
 
+### PTAX consultada antes do fechamento
+As mesmas execuções atrasadas consultaram a PTAX de manhã, antes do boletim de fechamento (~13h de Brasília): os
+arquivos de 01, 04, 07, 08, 09 e 10/12 têm a lista de boletins vazia, embora sejam dias úteis. Decisão:
+- o coletor não grava a PTAX do próprio dia (horário de Brasília) enquanto ela não tiver o boletim de fechamento;
+  lista vazia só é gravada para dia já encerrado (fim de semana ou feriado);
+- quando o `cotacao.json` gravado não tem fechamento, a consulta nova vai para `cotacao_fechamento.json` na mesma
+  partição (o bruto não é sobrescrito); a silver lê os dois e fica com o boletim de fechamento.
+
 ## Consequências
 - (+) A data do bruto passa a significar "dia em que a fonte publicou", independentemente do agendador.
 - (+) A série de 03/11 a 10/12 fica com uma publicação por dia, sem lacuna (02/12 recuperado).

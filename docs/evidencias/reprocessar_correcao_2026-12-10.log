@@ -1,0 +1,5 @@
+2026-12-10 19:49:27,616 INFO silver: linhas por tabela: {'colecao': 1, 'produto': 398, 'cambio_diario': 21, 'cdi_diario': 30, 'preco_diario': 18902}
+2026-12-10 19:49:27,616 INFO silver: quarentena por tabela: {'colecao': 0, 'produto': 0, 'preco_diario': 0, 'cambio_diario': 0, 'cdi_diario': 0}
+2026-12-10 19:49:27,617 INFO silver: coletas substituídas pelo arquivo histórico (ADR-006): 2026-12-01, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-05, 2026-12-06, 2026-12-07, 2026-12-08, 2026-12-09, 2026-12-10
+2026-12-10 19:49:30,470 INFO gold: linhas por tabela: {'dim_colecao': 13, 'dim_produto': 3619, 'dim_acabamento': 3, 'dim_data': 41, 'fato_cambio_diario': 41, 'fato_preco_diario': 87921}
+2026-12-10 19:49:30,502 INFO gold: testes sobre o lote: aprovados

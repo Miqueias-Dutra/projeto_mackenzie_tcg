@@ -19,7 +19,7 @@ Então os bytes gravados são idênticos aos recebidos; e, se a chave já existi
 **RF-03 — PTAX no bruto** (OBJ-02)
 Dado o dia D,
 Quando o coletor consulta `CotacaoMoedaDia` (USD) da PTAX,
-Então grava a resposta original com todos os boletins em `raw/bcb_ptax/group_id=23821/data=D/cotacao.json`, com a mesma regra de não sobrescrita. A API chama o boletim de fechamento de `"Fechamento PTAX"`; a silver o normaliza para `Fechamento`, como pede o contrato.
+Então grava a resposta original com todos os boletins em `raw/bcb_ptax/group_id=23821/data=D/cotacao.json`, com a mesma regra de não sobrescrita. Se a resposta do próprio dia ainda não tem o boletim de fechamento (consulta antes das ~13h de Brasília), nada é gravado e a próxima execução tenta de novo; se a resposta já gravada não tem o fechamento de um dia útil, a consulta nova é gravada em `cotacao_fechamento.json`, ao lado (ADR-006). A API chama o boletim de fechamento de `"Fechamento PTAX"`; a silver o normaliza para `Fechamento`, como pede o contrato.
 
 **RF-04 — CDI no bruto** (OBJ-05)
 Dado o dia D,
