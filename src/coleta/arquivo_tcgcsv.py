@@ -105,17 +105,18 @@ def datas(inicio: date, fim: date) -> list[date]:
     return [inicio + timedelta(days=i) for i in range((fim - inicio).days + 1)]
 
 
-def planejar(gravador: GravadorRaw, group_id: int, dias: list[date]) -> list[date]:
-    """Só as datas sem coleta própria e ainda não gravadas a partir do arquivo."""
+def planejar(gravador: GravadorRaw, group_id: int, dias: list[date], corrigir: bool = False) -> list[date]:
+    """Datas ainda não gravadas a partir do arquivo. Sem `corrigir`, também pula as que têm coleta própria;
+    com `corrigir` (ADR-006), baixa mesmo assim, para substituir coletas gravadas com a data errada."""
     return [d for d in dias
-            if not gravador.existe(chave_raw("tcgplayer", group_id, d, "prices.json"))
+            if (corrigir or not gravador.existe(chave_raw("tcgplayer", group_id, d, "prices.json")))
             and not gravador.existe(chave_raw("tcgcsv_archive", group_id, d, "prices.json"))]
 
 
 def preencher(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int, dias: list[date],
-              cache: Path = CACHE_PADRAO, registro: Path = REGISTRO_PADRAO) -> dict[str, str]:
+              cache: Path = CACHE_PADRAO, registro: Path = REGISTRO_PADRAO, corrigir: bool = False) -> dict[str, str]:
     resultado: dict[str, str] = {}
-    for dia in planejar(gravador, group_id, dias):
+    for dia in planejar(gravador, group_id, dias, corrigir):
         chave = chave_raw("tcgcsv_archive", group_id, dia, "prices.json")
         try:
             corpo = extrair_prices(obter_arquivo(cliente, dia, cache, registro), group_id)
@@ -135,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--inicio", type=date.fromisoformat, required=True)
     parser.add_argument("--fim", type=date.fromisoformat, required=True)
     parser.add_argument("--seco", action="store_true", help="só mostra quais datas seriam baixadas")
+    parser.add_argument("--corrigir", action="store_true",
+                        help="baixa também datas com coleta própria (substitui coletas com data errada, ADR-006)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -142,12 +145,12 @@ def main(argv: list[str] | None = None) -> int:
     gravador = GravadorRaw(cliente_s3(cfg), cfg.s3_bucket, cfg.group_id)
     dias = datas(args.inicio, args.fim)
     if args.seco:
-        plano = planejar(gravador, cfg.group_id, dias)
+        plano = planejar(gravador, cfg.group_id, dias, args.corrigir)
         log.info("datas a baixar (%d): %s", len(plano), ", ".join(d.isoformat() for d in plano))
         return 0
     cliente = ClienteHTTP(cfg.user_agent)
     try:
-        resultado = preencher(cliente, gravador, cfg.group_id, dias)
+        resultado = preencher(cliente, gravador, cfg.group_id, dias, corrigir=args.corrigir)
     finally:
         cliente.fechar()
     falhas = sum(1 for v in resultado.values() if v.startswith("falha"))

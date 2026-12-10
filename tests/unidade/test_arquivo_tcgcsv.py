@@ -103,3 +103,12 @@ def test_pula_datas_com_coleta_propria_ou_ja_gravadas(tmp_path):
 
 def test_datas_inclui_inicio_e_fim():
     assert arq.datas(D1, D2) == [D1, D2]
+
+
+def test_corrigir_baixa_data_com_coleta_propria_mas_nunca_uma_ja_gravada_do_arquivo(tmp_path):
+    s3 = S3()
+    s3.objetos[f"raw/tcgplayer/group_id={G}/data=2026-11-03/prices.json"] = b"coleta com data errada"
+    s3.objetos[f"raw/tcgcsv_archive/group_id={G}/data=2026-11-04/prices.json"] = b"ja gravado"
+    gravador = GravadorRaw(s3, "tcg", G)
+    assert arq.planejar(gravador, G, [D1, D2]) == []
+    assert arq.planejar(gravador, G, [D1, D2], corrigir=True) == [D1]
