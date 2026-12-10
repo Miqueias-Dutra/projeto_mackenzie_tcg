@@ -70,9 +70,10 @@ class GravadorRaw:
                 return False
             raise
 
-    def gravar(self, chave: str, corpo: bytes, content_type: str = "application/json") -> None:
+    def gravar(self, chave: str, corpo: bytes, content_type: str | None = None) -> None:
         """Grava os bytes sem alteração. Recusa se a chave já existir (verificação + If-None-Match)."""
         self._validar(chave)
+        content_type = content_type or ("text/plain" if chave.endswith(".txt") else "application/json")
         if self.existe(chave):
             raise SobrescritaRecusada(chave)
         try:

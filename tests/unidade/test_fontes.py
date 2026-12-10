@@ -50,3 +50,10 @@ def test_cdi_precisa_de_data_e_valor():
     assert fontes.validar_cdi(b'[{"data": "20/10/2026", "valor": "0.050788"}]')
     with pytest.raises(FalhaColeta):
         fontes.validar_cdi(b'{"erro": "x"}')
+
+
+def test_data_publicacao_le_o_last_updated_em_utc():
+    assert fontes.data_publicacao(b"2026-12-10T20:05:21+0000\n") == date(2026, 12, 10)
+    assert fontes.data_publicacao(b"2026-12-10T23:30:00-0300") == date(2026, 12, 11)  # convertido para UTC
+    with pytest.raises(FalhaColeta):
+        fontes.data_publicacao(b"ontem")

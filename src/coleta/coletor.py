@@ -1,8 +1,8 @@
 """Coleta do dia (T-05, RF-01..RF-04, RNF-01, RNF-05).
 
 Uso:
-    uv run python -m coleta.coletor              # dia = data UTC de hoje
-    uv run python -m coleta.coletor --data 2026-11-30
+    uv run python -m coleta.coletor                     # publicação atual do TCGCSV (data pela last-updated.txt)
+    uv run python -m coleta.coletor --data 2026-11-30   # só PTAX e CDI de um dia passado
 
 Para cada fonte: se todas as chaves do dia já existem, não chama a fonte (idempotente e econômico);
 senão busca, valida e grava só as chaves que faltam. Falha numa fonte não impede as outras.
@@ -15,7 +15,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable
-from datetime import UTC, date, datetime
+from datetime import date
 
 from coleta import fontes
 from coleta.gravador_raw import GravadorRaw, SobrescritaRecusada, chave_raw
@@ -46,20 +46,41 @@ def _coletar_fonte(gravador: GravadorRaw, chaves: dict[str, str],
     return resultado
 
 
-def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int, dia: date,
-                hoje: date | None = None) -> dict[str, str]:
+def _coletar_tcgcsv(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int) -> tuple[date, dict[str, str]]:
+    """ADR-006: a data da chave é a da publicação do TCGCSV (last-updated.txt), não a do relógio do agendador."""
+    dia, marca = fontes.buscar_publicacao(cliente)
+    chaves = {n: chave_raw("tcgplayer", group_id, dia, f"{n}.json") for n in ("groups", "products", "prices")}
+    chaves["last_updated"] = chave_raw("tcgplayer", group_id, dia, "last_updated.txt")
+    if gravador.existe(chaves["prices"]):  # a publicação D já está no bruto: nada a fazer (nem a prova sozinha)
+        return dia, {chave: JA_EXISTE for chave in chaves.values()}
+
+    def buscar() -> dict[str, bytes]:
+        corpos = fontes.buscar_tcgcsv(cliente, group_id)
+        _, marca_depois = fontes.buscar_publicacao(cliente)
+        if marca_depois != marca:  # a fonte publicou no meio da coleta: não dá para saber de que dia é cada arquivo
+            raise FalhaColeta(f"TCGCSV publicou durante a coleta ({marca!r} → {marca_depois!r}); tente de novo")
+        return corpos | {"last_updated": marca}
+
+    return dia, _coletar_fonte(gravador, chaves, buscar)
+
+
+def coletar_dia(cliente: ClienteHTTP, gravador: GravadorRaw, group_id: int,
+                dia: date | None = None) -> dict[str, str]:
+    """Sem `dia`: coleta a publicação atual do TCGCSV e PTAX/CDI da mesma data.
+    Com `dia` (preenchimento): só PTAX e CDI daquele dia — o TCGCSV só entrega a publicação atual."""
+    resultado: dict[str, str] = {}
+    if dia is None:
+        try:
+            dia, resultado = _coletar_tcgcsv(cliente, gravador, group_id)
+        except FalhaColeta as erro:  # sem last-updated não há data confiável: lacuna, nada gravado
+            log.error("falha ao ler a publicação do TCGCSV: %s", erro)
+            return {"raw/tcgplayer (publicação desconhecida)": f"{FALHA}: {erro}"}
+    else:
+        log.info("dia %s pedido: TCGCSV pulado (histórico vem do arquivo, RF-05); só PTAX e CDI", dia)
+
     def k(fonte: str, nome: str) -> str:
         return chave_raw(fonte, group_id, dia, nome)
 
-    resultado: dict[str, str] = {}
-    if dia == (hoje or datetime.now(UTC).date()):
-        resultado |= _coletar_fonte(
-            gravador,
-            {n: k("tcgplayer", f"{n}.json") for n in ("groups", "products", "prices")},
-            lambda: fontes.buscar_tcgcsv(cliente, group_id),
-        )
-    else:  # RF-01: o TCGCSV só entrega o preço de hoje; gravar com data passada seria dado inventado
-        log.info("dia %s não é hoje: TCGCSV pulado (histórico vem do arquivo, RF-05); só PTAX e CDI", dia)
     resultado |= _coletar_fonte(gravador, {"cotacao": k("bcb_ptax", "cotacao.json")},
                                 lambda: {"cotacao": fontes.buscar_ptax(cliente, dia)})
     resultado |= _coletar_fonte(gravador, {"cdi": k("bcb_cdi", "cdi.json")},
@@ -72,8 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     from config import carregar
 
     parser = argparse.ArgumentParser(description="Coleta diária da coleção para o bruto do lake")
-    parser.add_argument("--data", type=date.fromisoformat, default=datetime.now(UTC).date(),
-                        help="dia da coleta (AAAA-MM-DD); padrão: hoje em UTC")
+    parser.add_argument("--data", type=date.fromisoformat, default=None,
+                        help="preenche só PTAX e CDI deste dia (AAAA-MM-DD); padrão: publicação atual do TCGCSV")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -88,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     for chave, estado in resultado.items():
         log.info("%-10s %s", estado.split(":")[0], chave)
     contagem = {e: sum(1 for v in resultado.values() if v.startswith(e)) for e in (GRAVADO, JA_EXISTE, FALHA)}
-    log.info("resumo %s: %s | requisições HTTP: %d", args.data, contagem, cliente.chamadas)
+    log.info("resumo %s: %s | requisições HTTP: %d", args.data or "publicação atual", contagem, cliente.chamadas)
     return 1 if contagem[FALHA] else 0
 
 

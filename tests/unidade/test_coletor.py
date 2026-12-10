@@ -1,4 +1,4 @@
-"""T-05 — RF-01..RF-04, RNF-01, RNF-05: orquestração da coleta do dia, sem rede e sem S3 real."""
+"""T-05 — RF-01..RF-04, RNF-01, RNF-05, ADR-006: coleta pela data de publicação do TCGCSV, sem rede e sem S3 real."""
 
 import json
 from datetime import date
@@ -28,13 +28,18 @@ class S3:
 TCG_OK = json.dumps({"success": True, "errors": [], "results": [{"groupId": 23821}]}).encode()
 PTAX_OK = b'{"value": [{"cotacaoVenda": 5.3, "tipoBoletim": "Fechamento PTAX"}]}'
 CDI_OK = b'[{"data": "27/11/2026", "valor": "0.055131"}]'
+PUB_30_11 = b"2026-11-30T20:06:14+0000"
+BASE = "raw/tcgplayer/group_id=23821/data=2026-11-30"
 
 
-def montar(falhar_tcgcsv=False):
+def montar(falhar_tcgcsv=False, publicacoes=None):
     chamadas = []
+    publicacoes = list(publicacoes or [])
 
     def handler(req: httpx.Request) -> httpx.Response:
         chamadas.append(str(req.url))
+        if req.url.path == "/last-updated.txt":
+            return httpx.Response(200, content=publicacoes.pop(0) if publicacoes else PUB_30_11)
         if "tcgcsv" in req.url.host:
             return httpx.Response(503) if falhar_tcgcsv else httpx.Response(200, content=TCG_OK)
         if "olinda" in req.url.host:
@@ -47,51 +52,74 @@ def montar(falhar_tcgcsv=False):
     return cliente, GravadorRaw(s3, "tcg", 23821), s3, chamadas
 
 
-DIA = date(2026, 11, 30)
-
-
-def test_primeira_coleta_grava_as_cinco_chaves_com_os_bytes_originais():
+def test_primeira_coleta_grava_a_publicacao_com_a_data_da_fonte_e_a_prova():
     cliente, gravador, s3, chamadas = montar()
-    resultado = coletar_dia(cliente, gravador, 23821, DIA, hoje=DIA)
+    resultado = coletar_dia(cliente, gravador, 23821)
     assert set(resultado.values()) == {GRAVADO}
-    assert len(resultado) == 5
-    assert s3.objetos["raw/bcb_ptax/group_id=23821/data=2026-11-30/cotacao.json"] == PTAX_OK
-    assert len(chamadas) == 5  # 3 TCGCSV + PTAX + CDI (RNF-04)
+    assert set(resultado) == {f"{BASE}/groups.json", f"{BASE}/products.json", f"{BASE}/prices.json",
+                              f"{BASE}/last_updated.txt",
+                              "raw/bcb_ptax/group_id=23821/data=2026-11-30/cotacao.json",
+                              "raw/bcb_cdi/group_id=23821/data=2026-11-30/cdi.json"}
+    assert s3.objetos[f"{BASE}/last_updated.txt"] == PUB_30_11
+    assert len(chamadas) == 7  # last-updated antes e depois + 3 TCGCSV + PTAX + CDI (RNF-04)
 
 
-def test_segunda_coleta_no_mesmo_dia_nao_chama_fontes_nem_altera_nada():
+def test_execucao_atrasada_no_dia_seguinte_grava_com_a_data_da_publicacao():
+    """O agendador rodou em 01/12 de manhã, antes da publicação de 01/12: os dados são de 30/11 (ADR-006)."""
+    cliente, gravador, s3, _ = montar()
+    coletar_dia(cliente, gravador, 23821)
+    assert not any("data=2026-12-01" in k for k in s3.objetos)
+    assert f"{BASE}/prices.json" in s3.objetos
+
+
+def test_segunda_coleta_da_mesma_publicacao_so_le_last_updated_e_nao_altera_nada():
     cliente, gravador, s3, chamadas = montar()
-    coletar_dia(cliente, gravador, 23821, DIA, hoje=DIA)
+    coletar_dia(cliente, gravador, 23821)
     antes = dict(s3.objetos)
     chamadas.clear()
-    resultado = coletar_dia(cliente, gravador, 23821, DIA, hoje=DIA)
+    resultado = coletar_dia(cliente, gravador, 23821)
     assert set(resultado.values()) == {JA_EXISTE}
-    assert chamadas == []
+    assert chamadas == ["https://tcgcsv.com/last-updated.txt"]
     assert s3.objetos == antes
 
 
-def test_completa_so_o_que_falta_quando_parte_do_dia_ja_existe():
+def test_precos_ja_gravados_nao_ganham_prova_avulsa():
+    """Chave de preços já ocupada (ex.: coleta antiga com data errada): não grava last_updated.txt ao lado."""
     cliente, gravador, s3, _ = montar()
-    s3.objetos["raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json"] = b"manual"
-    resultado = coletar_dia(cliente, gravador, 23821, DIA, hoje=DIA)
-    assert resultado["raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json"] == JA_EXISTE
-    assert resultado["raw/tcgplayer/group_id=23821/data=2026-11-30/products.json"] == GRAVADO
-    assert s3.objetos["raw/tcgplayer/group_id=23821/data=2026-11-30/prices.json"] == b"manual"
+    s3.objetos[f"{BASE}/prices.json"] = b"antigo"
+    resultado = coletar_dia(cliente, gravador, 23821)
+    assert resultado[f"{BASE}/last_updated.txt"] == JA_EXISTE
+    assert f"{BASE}/last_updated.txt" not in s3.objetos
+    assert s3.objetos[f"{BASE}/prices.json"] == b"antigo"
+
+
+def test_fonte_publica_no_meio_da_coleta_nao_grava_nada_do_tcgcsv():
+    cliente, gravador, s3, _ = montar(publicacoes=[PUB_30_11, b"2026-12-01T20:06:00+0000"])
+    resultado = coletar_dia(cliente, gravador, 23821)
+    assert all(v.startswith(FALHA) for k, v in resultado.items() if "/tcgplayer/" in k)
+    assert not any("/tcgplayer/" in k for k in s3.objetos)
 
 
 def test_falha_no_tcgcsv_nao_grava_nada_inventado_e_nao_impede_bcb():
     cliente, gravador, s3, _ = montar(falhar_tcgcsv=True)
-    resultado = coletar_dia(cliente, gravador, 23821, DIA, hoje=DIA)
+    resultado = coletar_dia(cliente, gravador, 23821)
     tcg = {k: v for k, v in resultado.items() if "/tcgplayer/" in k}
-    assert all(v.startswith(FALHA) for v in tcg.values())
+    assert tcg and all(v.startswith(FALHA) for v in tcg.values())
     assert not any("/tcgplayer/" in k for k in s3.objetos)
     assert resultado["raw/bcb_cdi/group_id=23821/data=2026-11-30/cdi.json"] == GRAVADO
 
 
+def test_last_updated_ilegivel_vira_lacuna_sem_gravar_nada():
+    cliente, gravador, s3, _ = montar(publicacoes=[b"<html>erro</html>"])
+    resultado = coletar_dia(cliente, gravador, 23821)
+    assert all(v.startswith(FALHA) for v in resultado.values())
+    assert s3.objetos == {}
+
+
 def test_dia_passado_nao_consulta_tcgcsv_e_so_coleta_bcb():
-    """RF-01: o TCGCSV só entrega o preço de hoje; gravá-lo com data passada seria dado inventado."""
+    """RF-01: o TCGCSV só entrega a publicação atual; gravá-la com data passada seria dado inventado."""
     cliente, gravador, s3, chamadas = montar()
-    resultado = coletar_dia(cliente, gravador, 23821, date(2026, 11, 3), hoje=DIA)
+    resultado = coletar_dia(cliente, gravador, 23821, date(2026, 11, 3))
     assert not any("tcgcsv" in url for url in chamadas)
     assert not any("/tcgplayer/" in k for k in s3.objetos)
     assert set(resultado) == {"raw/bcb_ptax/group_id=23821/data=2026-11-03/cotacao.json",

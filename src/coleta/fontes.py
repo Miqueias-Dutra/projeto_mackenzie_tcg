@@ -17,6 +17,25 @@ SGS_CDI_BASE = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados"
 JANELA_CDI_DIAS = 10
 
 
+URL_PUBLICACAO = "https://tcgcsv.com/last-updated.txt"
+
+
+def data_publicacao(corpo: bytes) -> date:
+    """Data UTC da publicação a partir do last-updated.txt (ex.: '2026-12-10T20:05:21+0000')."""
+    from datetime import UTC, datetime
+
+    texto = corpo.decode("utf-8", errors="replace").strip()
+    try:
+        return datetime.strptime(texto, "%Y-%m-%dT%H:%M:%S%z").astimezone(UTC).date()
+    except ValueError as erro:
+        raise FalhaColeta(f"last-updated.txt fora do formato esperado: {texto[:40]!r}") from erro
+
+
+def buscar_publicacao(cliente: ClienteHTTP) -> tuple[date, bytes]:
+    corpo = cliente.get(URL_PUBLICACAO).content
+    return data_publicacao(corpo), corpo
+
+
 def url_groups() -> str:
     return f"{TCGCSV_BASE}/groups"
 
