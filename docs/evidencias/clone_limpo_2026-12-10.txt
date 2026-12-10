@@ -1,0 +1,32 @@
+# Teste do README do zero — 2026-12-10 23:26 UTC
+Clone limpo do repositório (HEAD 34a2a36) numa pasta nova, sem .env; credenciais só como variáveis de ambiente.
+
+## uv sync
+ok (exit 0)
+
+## uv run python -m coleta.coletor
+resumo publicação atual: {'gravado': 0, 'ja_existe': 7, 'falha': 0} | requisições HTTP: 1
+
+## uv run python -m lakehouse.reprocessar --seco
+INFO silver: linhas por tabela: {'colecao': 1, 'produto': 398, 'cambio_diario': 27, 'cdi_diario': 30, 'preco_diario': 18902}
+INFO silver: modo seco: 43 arquivos construídos e conferidos, nada gravado
+INFO gold: linhas por tabela: {'dim_colecao': 13, 'dim_produto': 3619, 'dim_acabamento': 3, 'dim_data': 41, 'fato_cambio_diario': 41, 'fato_preco_diario': 87921}
+INFO gold: testes sobre o lote: aprovados
+INFO carteira: modo seco: 380 linhas no contrato, nada gravado
+
+## uv run python -m gold.snapshot
+18 arquivos copiados
+
+## dashboard (streamlit AppTest com -- --base dados_locais)
+exceções: []
+título: SV: Prismatic Evolutions (PRE)
+abas com pergunta: 6
+
+## uv run ruff check .
+All checks passed!
+
+## uv run pytest -rs
+=========================== short test summary info ===========================
+SKIPPED [1] tests\integracao\test_gravador_raw.py:50: Docker indisponível: rode no Codespaces
+SKIPPED [1] tests\integracao\test_gravador_raw.py:63: Docker indisponível: rode no Codespaces
+128 passed, 2 skipped in 19.93s

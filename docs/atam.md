@@ -52,7 +52,7 @@ Avaliação da arquitetura construída (coleta → bruto → silver → gold →
 - **Resposta:** credenciais só por variável de ambiente (`config.carregar`), `.env` ignorado, secrets no Actions,
   mensagens de erro listam só os nomes das variáveis; busca no histórico antes da entrega
 - **Medida:** 0 ocorrências da senha em `git log -p --all`
-- **Evidência:** `test_config.py::test_falta_variavel_lista_o_nome_sem_vazar_valores`, `docs/evidencias/busca_segredos_2026-12-11.txt`
+- **Evidência:** `test_config.py::test_falta_variavel_lista_o_nome_sem_vazar_valores`, `docs/evidencias/busca_segredos_2026-12-10.txt`
 
 ### C-04 — interoperabilidade com a turma
 - **Fonte:** colega · **Estímulo:** lê nossa silver/gold, ou grava a dele com tipos diferentes · **Artefato:** silver,

@@ -1,0 +1,10 @@
+# Busca de segredos (seção 12 do enunciado) — 2026-12-10 23:28 UTC, HEAD 34a2a36, 56 commits
+
+$ git ls-files | grep -E "(^|/)\.env$"
+nenhum .env no indice
+
+$ git log -p --all | grep -nE "MINIO_[A-Z_]*(PASSWORD|SECRET)[A-Z_]*=.+|SECRET_KEY=.+|https?://[^ /]+:[^ @]+@"
+(fim da busca do enunciado)
+
+Busca adicional pela senha da turma em todo o histórico (valor não reproduzido aqui):
+ocorrências: 0
