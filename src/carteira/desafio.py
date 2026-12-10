@@ -77,8 +77,9 @@ def compor(precos: pd.DataFrame, venda0: float, dia0: pd.Timestamp) -> dict[str,
 
 
 def _perda_maxima(valores: pd.Series) -> pd.Series:
+    """Maior queda desde um pico, até a data, como número negativo (convenção já usada na gold_turma da turma)."""
     pico = valores.cummax()
-    return (1 - valores / pico).cummax()
+    return (valores / pico - 1).cummin()
 
 
 def avaliar(con: duckdb.DuckDBPyConnection, group_id: int) -> tuple[pd.DataFrame, dict[str, Composicao]]:

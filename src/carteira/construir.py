@@ -66,8 +66,9 @@ def placar(turma: pd.DataFrame, taxa: float = 0.15) -> tuple[pd.DataFrame, dict]
         if {"cesta_raras", "dolar"} <= set(tabela) else 0,
     }
     if not perdas.empty:
-        menor = perdas.drop(columns=["cdi", "dolar"], errors="ignore").min(axis=1)
-        resumo["menor_perda_maxima"] = (int(menor.idxmin()), float(menor.min())) if menor.notna().any() else None
+        # compara pelo tamanho da queda: a turma grava a perda como negativa, mas o sinal pode variar entre colegas
+        tamanho = perdas.drop(columns=["cdi", "dolar"], errors="ignore").abs().min(axis=1)
+        resumo["menor_perda_maxima"] = (int(tamanho.idxmin()), float(tamanho.min())) if tamanho.notna().any() else None
     return tabela.reset_index(), resumo
 
 

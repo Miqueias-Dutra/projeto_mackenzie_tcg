@@ -44,7 +44,8 @@ uma linha por dia, carteira e taxa (0,15 e 0,0), mais as colunas extras usadas p
 ## Métricas
 - Retorno acumulado = valor de liquidação ÷ 1.000 − 1.
 - Excesso sobre o CDI = retorno acumulado − retorno acumulado da carteira `cdi` (mesma data e taxa).
-- Perda máxima = maior queda, em %, entre um pico do valor e o ponto mais baixo depois dele (até a data).
+- Perda máxima = maior queda, em %, entre um pico do valor e o ponto mais baixo depois dele (até a data), gravada como
+  número negativo, a convenção já usada pelos colegas na `gold_turma` (−0,08 = queda de 8%).
 - Dias com preço carregado = dias em que algum item da carteira usou o último preço observado.
 
 ## Consequências

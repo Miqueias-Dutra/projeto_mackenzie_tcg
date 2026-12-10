@@ -104,5 +104,5 @@ def test_sem_informacao_do_futuro(silver_local, tmp_path):
 def test_perda_maxima(silver_local):
     df, _ = avaliar(montar(silver_local), G)
     dolar = df[(df.carteira == "dolar") & (df.taxa_venda == 0.15)]
-    assert (dolar["perda_maxima"] >= 0).all()
+    assert (dolar["perda_maxima"] <= 0).all()  # negativa, convenção da turma
     assert dolar["perda_maxima"].iloc[-1] == pytest.approx(0)  # dólar subiu: sem queda

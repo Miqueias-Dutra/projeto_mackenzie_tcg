@@ -1,0 +1,45 @@
+selado taxa 15%: R$ 825.28 (-17.47%)
+cesta_raras taxa 15%: R$ 1012.77 (+1.28%)
+propria taxa 15%: R$ 891.63 (-10.84%)
+dolar taxa 15%: R$ 1043.74 (+4.37%)
+cdi taxa 15%: R$ 1012.77 (+1.28%)
+selado taxa 0%: R$ 935.62 (-6.44%)
+cesta_raras taxa 0%: R$ 1012.77 (+1.28%)
+propria taxa 0%: R$ 981.96 (-1.80%)
+dolar taxa 0%: R$ 1043.74 (+4.37%)
+cdi taxa 0%: R$ 1012.77 (+1.28%)
+gravado gold_turma/carteira/group_id=23821/carteira.parquet (380 linhas) e a composição
+
+Composição em 03/11/2026 (PTAX de venda 5,4935):
+   carteira                                                                   nome  preco_usd  preco_brl  unidades  caixa_brl
+     selado Prismatic Evolutions Booster Bundle + Surprise Box Bundle (Sam's Club)     146.08     802.49       1.0     197.51
+cesta_raras                                                   Umbreon ex - 161/131    1178.25    6472.72       0.0    1000.00
+cesta_raras                                                   Sylveon ex - 156/131     379.90    2086.98       0.0    1000.00
+cesta_raras                                                   Leafeon ex - 144/131     288.97    1587.46       0.0    1000.00
+cesta_raras                                                    Espeon ex - 155/131     265.37    1457.81       0.0    1000.00
+cesta_raras                                                   Glaceon ex - 150/131     242.80    1333.82       0.0    1000.00
+cesta_raras                                                  Vaporeon ex - 149/131     224.31    1232.25       0.0    1000.00
+cesta_raras                                                   Flareon ex - 146/131     165.81     910.88       0.0    1000.00
+cesta_raras                                                   Jolteon ex - 153/131     154.92     851.05       0.0    1000.00
+cesta_raras                                                     Eevee ex - 167/131     152.88     839.85       0.0    1000.00
+cesta_raras                                                        Roaring Moon ex     152.17     835.95       0.0    1000.00
+    propria                                                        Lacey - 175/131      20.99     115.31       1.0     375.00
+    propria                                              Sandy Shocks ex - 159/131      21.43     117.73       1.0     375.00
+    propria                                                      Crispin - 171/131      21.55     118.38       1.0     375.00
+    propria                                                Iron Hands ex - 154/131      22.56     123.93       1.0     375.00
+    propria                                                 Terapagos ex - 169/131      27.24     149.64       1.0     375.00
+      dolar                                                                   <NA>        NaN        NaN       NaN       0.00
+        cdi                                                                   <NA>        NaN        NaN       NaN    1000.00
+
+Placar da turma (taxa 15%, último dia de cada coleção): {'colecoes': 10, 'selado_venceu_cdi': 0, 'cesta_venceu_dolar': 3, 'menor_perda_maxima': (24325, -0.07860620570302335)}
+ group_id    cdi  cesta_raras   dolar  propria  selado
+    23237 0.0036       0.0036  0.0256      NaN -0.1168
+    23473 0.0000       0.0000 -0.0001  -0.1405  0.0000
+    23651 0.0112      -0.0259  0.0501  -0.0708 -0.0400
+    23821 0.0128       0.0128  0.0437  -0.1084 -0.1747
+    24073    NaN      -0.0274     NaN  -0.0960 -0.1315
+    24269    NaN       0.0097     NaN  -0.1527  0.0097
+    24325 0.0071       0.0071 -0.0174  -0.1257  0.0071
+    24380    NaN       0.0031     NaN  -0.1753  0.0031
+    24541 0.0082       0.0082  0.0058  -0.0740 -0.0871
+    24688 0.0046      -0.0361 -0.0019  -0.1066 -0.1019
