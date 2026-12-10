@@ -1,4 +1,4 @@
-"""Reprocessamento em um comando: bruto → silver → gold (T-15, RNF-02).
+"""Reprocessamento em um comando: bruto → silver → gold → desafio da carteira (T-15, T-21, RNF-02).
 
 Uso:
     uv run python -m lakehouse.reprocessar          # reconstrói e grava silver e gold da coleção
@@ -14,6 +14,7 @@ import argparse
 import logging
 import sys
 
+from carteira import construir as carteira
 from gold import construir as gold
 from silver import construir as silver
 
@@ -25,9 +26,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seco", action="store_true", help="não grava; só reconstrói e valida")
     args = parser.parse_args(argv)
     extra = ["--seco"] if args.seco else []
-    if silver.main(extra) != 0:
+    if silver.main(extra) != 0 or gold.main(extra) != 0:
         return 1
-    return gold.main(extra)
+    return carteira.main(extra)  # desafio no contrato gold_turma (T-21)
 
 
 if __name__ == "__main__":

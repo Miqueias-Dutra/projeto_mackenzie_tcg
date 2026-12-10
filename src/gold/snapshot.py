@@ -27,7 +27,8 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = carregar()
     leitor = LeitorLake(cliente_s3(cfg), cfg.s3_bucket)
-    for chave in leitor.listar(f"gold/group_id={cfg.group_id}/"):
+    chaves = leitor.listar(f"gold/group_id={cfg.group_id}/") + leitor.listar("gold_turma/carteira/")  # placar
+    for chave in chaves:
         destino = args.destino / chave
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_bytes(leitor.ler(chave))
