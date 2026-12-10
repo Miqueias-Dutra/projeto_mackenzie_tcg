@@ -60,12 +60,14 @@ flowchart TB
 |---|---|---|---|
 | Chave do bruto determinada por coleção + data + nome fixo; gravação condicional (verifica existência e envia `If-None-Match: *`) | RF-02, RNF-01, RNF-07 | Idempotência; recusa de sobrescrita | ADR-001 |
 | Repetição com espera crescente e pausa mínima entre chamadas | RF-01, RNF-04, RNF-05 | Retry com backoff; limitação de taxa | ADR-001 |
-| Silver e gold derivadas, reconstruídas do bruto por um comando | RNF-02 | Separar fonte de verdade de visões derivadas | ADR-002 (a escrever) |
+| Silver e gold derivadas, reconstruídas do bruto por um comando | RNF-02 | Separar fonte de verdade de visões derivadas | ADR-002 |
 | Esquema estrela no DuckDB com fato de preço diário | RF-09..RF-17 | Modelagem dimensional | ADR-003 |
 | ASOF JOIN para a última PTAX conhecida | RF-10 | Sem informação do futuro | ADR-004 |
 | Definição operacional das métricas P1–P5 (painel fixo, um exemplar por carta) | RF-12..RF-17 | Regras explícitas e testáveis | ADR-005 |
 | Data do bruto pela publicação da fonte; 4 horários por dia; correção de 01–10/12 pelo arquivo histórico | RF-01, RF-05 | Idempotência pela chave da publicação | ADR-006 |
-| Agendamento no GitHub Actions; segredos em *repository secrets* | RF-01, RNF-03 | Vínculo em tempo de configuração | ADR-005 (a escrever) |
+| Agendamento no GitHub Actions; segredos em *repository secrets* | RF-01, RNF-03 | Vínculo em tempo de configuração | ADR-008 |
+| Fonte: TCGCSV (espelho da API do TCGplayer), não a API oficial nem o site | RF-01, RF-05 | Fonte pública e estável, comum à turma | ADR-009 |
+| Regras do desafio e carteira própria | RF-18, RF-19 | Composição só com o 1º dia | ADR-007 |
 | Streaming (fila) fora do escopo | — | Persona consulta 1x/dia; fonte muda 1x/dia | — |
 
 ## Estrutura do código
