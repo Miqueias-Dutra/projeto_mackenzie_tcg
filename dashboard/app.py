@@ -189,6 +189,29 @@ with abas[0]:
         fig.update_yaxes(autorange="reversed", title=None)
         st.plotly_chart(fig, width="stretch")
 
+    with st.expander("Rastrear um número até o arquivo bruto"):
+        st.caption("Escolha uma carta dos rankings: aparecem as duas linhas da `fato_preco_diario` usadas na variação, "
+                   "com a cotação aplicada e a `chave_raw` do arquivo original no lake.")
+        rastreaveis = pd.concat([altas, baixas]).drop_duplicates(["product_id", "acabamento"]).reset_index(drop=True)
+        if not rastreaveis.empty:
+            escolha = st.selectbox("Carta", range(len(rastreaveis)), key="rastreio",
+                                   format_func=lambda i, r=rastreaveis: f"{r.loc[i, 'nome']} · {r.loc[i, 'acabamento']} "
+                                                         f"({pct(r.loc[i, 'variacao'])})")
+            alvo = rastreaveis.loc[escolha]
+            sql = (f"SELECT data, market_price, data_ptax, cotacao_venda, market_price_brl, fonte, chave_raw\n"
+                   f"FROM fato_preco_diario\nWHERE group_id = {GROUP_ID} AND product_id = {int(alvo['product_id'])} "
+                   f"AND acabamento = '{alvo['acabamento']}'\n  AND data IN ('{alvo['data_inicial']:%Y-%m-%d}', "
+                   f"'{alvo['data_final']:%Y-%m-%d}')\nORDER BY data")
+            linhas = con.execute(sql).df()
+            st.dataframe(linhas, hide_index=True, width="stretch")
+            if len(linhas) == 2:
+                p0, p1 = linhas["market_price"]
+                b0, b1 = linhas["market_price_brl"]
+                st.markdown(f"Variação em reais = {b1:,.2f} ÷ {b0:,.2f} − 1 = **{pct(b1 / b0 - 1)}** · "
+                            f"em dólar = {p1:,.2f} ÷ {p0:,.2f} − 1 = {pct(p1 / p0 - 1)}. "
+                            "Cada `chave_raw` é o arquivo do dia em `tcg/` no RustFS da turma.")
+            st.code(sql, language="sql")
+
 # ---------------------------------------------------------------- P2
 with abas[1]:
     st.subheader("Na minha coleção, o produto selado guardou valor melhor que as cartas avulsas?")

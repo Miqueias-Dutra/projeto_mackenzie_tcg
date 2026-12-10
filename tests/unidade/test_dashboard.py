@@ -60,5 +60,6 @@ def test_dashboard_renderiza_as_cinco_perguntas(base_gold, monkeypatch, moeda):
     assert len(app.subheader) == 6
     assert not app.warning  # desafio calculado
     assert any(m.label == "Selado ganhou do CDI" for m in app.metric)
-    assert app.selectbox[0].label == "Ver carta"
+    assert any(sb.label == "Ver carta" for sb in app.selectbox)
+    assert any("chave_raw" in c.value for c in app.code)  # rastreio até o arquivo bruto
     assert any("Abrir no TCGplayer" in m.value for m in app.markdown)
