@@ -8,6 +8,8 @@ import duckdb
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from carteira.construir import para_parquet
+from carteira.desafio import avaliar, composicao_tabela
 from gold.construir import carregar_silver, construir_gold, exportar
 
 PRE, DRI = 23821, 24269
@@ -39,6 +41,11 @@ def base_gold(silver_local, tmp_path):
     for chave, corpo in exportar(con, PRE).items():
         (destino / chave).parent.mkdir(parents=True, exist_ok=True)
         (destino / chave).write_bytes(corpo)
+    serie, composicoes = avaliar(con, PRE)  # desafio (T-21), como o carteira.construir grava
+    turma = destino / f"gold_turma/carteira/group_id={PRE}/carteira.parquet"
+    turma.parent.mkdir(parents=True, exist_ok=True)
+    turma.write_bytes(para_parquet(serie))
+    composicao_tabela(composicoes).to_parquet(destino / f"gold/group_id={PRE}/carteira_composicao.parquet", index=False)
     return destino
 
 
@@ -47,9 +54,11 @@ def test_dashboard_renderiza_as_cinco_perguntas(base_gold, monkeypatch, moeda):
     monkeypatch.setattr(sys, "argv", ["app.py", "--base", str(base_gold)])
     app = AppTest.from_file(str(APP), default_timeout=120).run()
     if moeda == "USD":
-        app.radio[0].set_value("USD").run()
+        next(r for r in app.radio if r.label == "Moeda").set_value("USD").run()
     assert not app.exception, [e.value for e in app.exception]
     assert app.title[0].value == "SV: Prismatic Evolutions (PRE)"
-    assert len(app.subheader) == 5
+    assert len(app.subheader) == 6
+    assert not app.warning  # desafio calculado
+    assert any(m.label == "Selado ganhou do CDI" for m in app.metric)
     assert app.selectbox[0].label == "Ver carta"
     assert any("Abrir no TCGplayer" in m.value for m in app.markdown)

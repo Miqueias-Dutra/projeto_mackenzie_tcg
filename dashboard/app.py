@@ -54,6 +54,14 @@ def conexao(base: str | None):
 
     carregar_gold(con, raiz, GROUP_ID)
     q.preparar(con)
+    # Desafio (T-21): resultado da turma no contrato gold_turma e a composição da própria carteira.
+    for tabela, caminho in (("turma_carteira", f"{raiz}/gold_turma/carteira/*/*.parquet"),
+                            ("carteira_composicao", f"{raiz}/gold/group_id={GROUP_ID}/carteira_composicao.parquet")):
+        try:
+            con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM "
+                        f"read_parquet('{caminho}', union_by_name=true, hive_partitioning=false)")
+        except duckdb.Error:
+            pass  # desafio ainda não calculado: a aba avisa
     return con
 
 
@@ -130,7 +138,7 @@ c4.metric("Lançamento da coleção", f"{colecao[2]:%d/%m/%Y}", f"{(fim - coleca
           delta_color="off")
 
 abas = st.tabs(["1 · Altas e baixas", "2 · Selado × avulso", "3 · Coleções da turma", "4 · Onde está o valor",
-                "5 · Risco × retorno", "Sobre os dados"])
+                "5 · Risco × retorno", "6 · Desafio da carteira", "Sobre os dados"])
 
 # ---------------------------------------------------------------- P1
 with abas[0]:
@@ -303,6 +311,77 @@ with abas[4]:
 
 # ---------------------------------------------------------------- Sobre
 with abas[5]:
+    st.subheader("Com R$ 1.000 em 03/11, onde o colecionador teria terminado com mais dinheiro?")
+    tem_desafio = bool(con.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'turma_carteira'"
+                                   ).fetchone()[0])
+    if not tem_desafio:
+        st.warning("O desafio ainda não foi calculado. Rode `uv run python -m carteira.construir` e atualize a cópia.")
+    else:
+        taxa = st.radio("Taxa de venda do marketplace", [0.15, 0.0], horizontal=True,
+                        format_func=lambda t: f"{t:.0%}".replace(".", ","),
+                        help="Hipótese de 15% (ADR-007). A diferença entre as duas é ponto de sensibilidade no ATAM.")
+        serie = con.execute("SELECT * FROM turma_carteira WHERE group_id = ? AND round(taxa_venda, 4) = ? "
+                            "ORDER BY data", [GROUP_ID, round(taxa, 4)]).df()
+        nomes = {"selado": "Selado", "cesta_raras": "Cesta de raras", "propria": "Própria (5 SIR)",
+                 "dolar": "Dólar parado", "cdi": "CDI"}
+        st.caption("Valor de liquidação em reais: o que o colecionador receberia vendendo tudo no dia (preço × "
+                   "(1 − taxa) × PTAX de compra), com a sobra em caixa rendendo CDI. Composição só com os preços "
+                   "de 03/11 (ADR-007).")
+        fig = go.Figure()
+        for i, (chave, nome) in enumerate(nomes.items()):
+            g = serie[serie.carteira == chave]
+            fig.add_scatter(x=g["data"], y=g["valor_brl"], name=nome, mode="lines",
+                            line=dict(width=2.5 if chave == "propria" else 2, color=SERIES[i]),
+                            hovertemplate="R$ %{y:,.2f}<extra>" + nome + "</extra>")
+        fig.add_hline(y=1000, line=dict(color=EIXO, width=1, dash="dot"))
+        st.plotly_chart(layout(fig, "valor de liquidação (R$)", 440), width="stretch")
+        final = serie[serie.data == serie.data.max()].set_index("carteira").reindex(list(nomes))
+        st.dataframe(pd.DataFrame({
+            "Carteira": [nomes[c] for c in final.index],
+            "Valor final": final["valor_brl"].map(lambda v: dinheiro(v, "BRL")).values,
+            "Retorno": final["retorno_acumulado"].map(pct).values,
+            "Excesso sobre o CDI": final["excesso_cdi"].map(pct).values,
+            "Perda máxima": final["perda_maxima"].map(lambda v: pct(v) if v else "0,0%").values,
+            "Dias com preço carregado": final["dias_preco_carregado"].astype(int).values,
+        }), hide_index=True, width="stretch")
+        melhor = final["retorno_acumulado"].idxmax()
+        st.info(f"Até {serie.data.max():%d/%m/%Y}, com taxa de {taxa:.0%}, a melhor carteira foi **{nomes[melhor]}** "
+                f"({pct(final.loc[melhor, 'retorno_acumulado'])}).".replace(".0%", "%"))
+
+        st.markdown("**O que cada carteira comprou em 03/11**")
+        comp = con.execute("SELECT * FROM carteira_composicao").df()
+        itens = comp[comp["nome"].notna()]
+        st.dataframe(pd.DataFrame({
+            "Carteira": itens["carteira"].map(nomes), "Produto": itens["image_url"], "Nome": itens["nome"],
+            "Preço (US$)": itens["preco_usd"].map(lambda v: dinheiro(v, "USD")),
+            "Preço (R$)": itens["preco_brl"].map(lambda v: dinheiro(v, "BRL")),
+            "Unidades": itens["unidades"].astype(int), "TCGplayer": itens["url"],
+        }), hide_index=True, width="stretch", row_height=56, column_config={
+            "Produto": st.column_config.ImageColumn("Produto", width="small"),
+            "TCGplayer": st.column_config.LinkColumn("Página", display_text="abrir")})
+        caixas = comp.drop_duplicates("carteira").set_index("carteira")["caixa_brl"]
+        st.caption("Sobra em caixa no 1º dia: " + " · ".join(
+            f"{nomes[c]} {dinheiro(v, 'BRL')}" for c, v in caixas.items() if c in ("selado", "cesta_raras", "propria"))
+            + ". Na cesta de raras, nenhuma das 10 cartas mais caras custava menos de R$ 100: tudo ficou em caixa.")
+
+        st.markdown("**Placar da turma** (último dia de cada coleção)")
+        from carteira.construir import placar
+
+        turma = con.execute("SELECT * FROM turma_carteira").df()
+        tabela, resumo = placar(turma, taxa)
+        siglas = dict(con.execute("SELECT group_id, sigla FROM dim_colecao").fetchall())
+        a, b, c = st.columns(3)
+        a.metric("Selado ganhou do CDI", f"{resumo['selado_venceu_cdi']} de {resumo['colecoes']} coleções")
+        b.metric("Cesta de raras ganhou do dólar", f"{resumo['cesta_venceu_dolar']} de {resumo['colecoes']} coleções")
+        menor = resumo.get("menor_perda_maxima")
+        c.metric("Menor perda máxima (carteira com produtos)",
+                 f"{siglas.get(menor[0], menor[0])} · {pct(-menor[1])}" if menor else "—")
+        st.dataframe(pd.DataFrame({
+            "Coleção": tabela["group_id"].map(lambda g: siglas.get(g, str(g))),
+            **{nomes[k]: tabela[k].map(pct) for k in nomes if k in tabela},
+        }), hide_index=True, width="stretch")
+
+with abas[6]:
     st.markdown("""
 **Limites do dado**
 - O `market_price` do TCGplayer vem de vendas recentes nos EUA, em dólar, sem separar a condição da carta, sem frete
