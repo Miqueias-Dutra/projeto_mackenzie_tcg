@@ -138,3 +138,25 @@ def test_para_parquet_de_lista_vazia_mantem_o_esquema(tmp_path):
 def test_gravador_derivado_recusa_prefixo_de_outra_colecao_ou_o_bruto(chave):
     with pytest.raises(PermissionError):
         GravadorDerivado(object(), "tcg", G).gravar(chave, b"x", "application/octet-stream")
+
+
+def test_arquivo_historico_prevalece_sobre_coleta_com_data_errada():
+    """ADR-006: para a mesma data, o arquivo histórico é a publicação do dia; a coleta própria é ignorada."""
+    objetos = bruto_dois_dias()
+    p = lambda m: _tcg([{"productId": 1, "lowPrice": None, "midPrice": None, "highPrice": None,
+                         "marketPrice": m, "directLowPrice": None, "subTypeName": "Normal"}])
+    objetos[f"raw/tcgcsv_archive/group_id={G}/data=2026-12-01/prices.json"] = p(0.77)
+    silver = construir(LeitorFalso(objetos), G, "Miqueias Dutra")
+    dia2 = pq.read_table(io.BytesIO(silver.arquivos[caminho("preco_diario", G, date(2026, 12, 1))][0])).to_pylist()
+    assert [(r["market_price"], r["fonte"]) for r in dia2] == [(0.77, "tcgcsv_archive")]
+    assert silver.substituidos == [f"raw/tcgplayer/group_id={G}/data=2026-12-01/prices.json"]
+
+
+def test_coleta_identica_ao_dia_anterior_vai_para_a_quarentena():
+    objetos = bruto_dois_dias()
+    objetos[f"raw/tcgplayer/group_id={G}/data=2026-12-01/prices.json"] = \
+        objetos[f"raw/tcgplayer/group_id={G}/data=2026-11-30/prices.json"]
+    silver = construir(LeitorFalso(objetos), G, "Miqueias Dutra")
+    assert caminho("preco_diario", G, date(2026, 12, 1)) not in silver.arquivos
+    quarentena = pq.read_table(io.BytesIO(silver.arquivos[f"silver/quarentena/group_id={G}/quarentena.parquet"][0]))
+    assert any("dia anterior" in m for m in quarentena.column("motivo").to_pylist())

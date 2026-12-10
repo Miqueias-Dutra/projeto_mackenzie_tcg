@@ -63,3 +63,20 @@ def test_duplicata_na_silver_de_um_colega_nao_chega_dobrada_na_gold(silver_local
     construir_gold(c)
     assert c.execute("SELECT count(*) FROM fato_preco_diario WHERE group_id = ?", [OUTRA]).fetchone()[0] == 1
     assert validar_lote(c) == []
+
+
+def test_dia_identico_ao_anterior_na_propria_colecao_reprova(silver_local):
+    s = silver_local
+    s.colecao(G, "SV: Prismatic Evolutions", "PRE", date(2025, 1, 17))
+    s.produto(G, 1, "Umbreon ex - 161/131", raridade="Special Illustration Rare", numero="161/131")
+    s.produto(G, 2, "Eevee - 074/131", raridade="Common", numero="074/131")
+    for d in (D1, D2):  # 04/11 repete exatamente 03/11: publicação gravada com a data errada
+        s.preco(G, 1, d, 1000.0, "Holofoil")
+        s.preco(G, 2, d, 0.5)
+    s.ptax(G, D1, 5.33, 5.34)
+    s.gravar()
+    c = duckdb.connect()
+    carregar_silver(c, s.base, G)
+    construir_gold(c)
+    assert any("idênticos ao anterior" in p for p in validar_lote(c, G))
+    assert validar_lote(c) == []  # sem group_id a checagem não se aplica (colegas)

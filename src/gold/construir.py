@@ -140,9 +140,22 @@ def construir_gold(con: duckdb.DuckDBPyConnection) -> dict[str, int]:
     return {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in TABELAS}
 
 
-def validar_lote(con: duckdb.DuckDBPyConnection) -> list[str]:
-    """T-16: testes sobre o lote antes de publicar (unicidade, consistência, sem futuro)."""
-    checagens = {
+def validar_lote(con: duckdb.DuckDBPyConnection, group_id: int | None = None) -> list[str]:
+    """T-16: testes sobre o lote antes de publicar (unicidade, consistência, sem futuro).
+
+    Com `group_id`, também reprova dois dias seguidos com todos os preços iguais na própria coleção (ADR-006):
+    sinal de publicação gravada com a data errada.
+    """
+    checagens = {}
+    if group_id is not None:
+        checagens["dia com preços idênticos ao anterior na própria coleção"] = f"""
+            WITH d AS (
+                SELECT data, md5(string_agg(product_id || '|' || acabamento || '|' || coalesce(market_price::VARCHAR, ''),
+                                            ',' ORDER BY product_id, acabamento)) AS h
+                FROM fato_preco_diario WHERE group_id = {int(group_id)} GROUP BY data
+            )
+            SELECT count(*) FROM (SELECT h, lag(h) OVER (ORDER BY data) AS anterior FROM d) WHERE h = anterior"""
+    checagens |= {
         "chave repetida na fato_preco_diario": """
             SELECT count(*) FROM (SELECT 1 FROM fato_preco_diario
             GROUP BY data, group_id, product_id, acabamento HAVING count(*) > 1)""",
@@ -188,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     carregar_silver(con, f"s3://{cfg.s3_bucket}", cfg.group_id)
     contagem = construir_gold(con)
     log.info("linhas por tabela: %s", contagem)
-    problemas = validar_lote(con)
+    problemas = validar_lote(con, cfg.group_id)
     if problemas:
         for p in problemas:
             log.error("lote reprovado: %s", p)

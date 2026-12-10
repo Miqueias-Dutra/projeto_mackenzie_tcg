@@ -56,6 +56,7 @@ class Silver:
     arquivos: dict[str, tuple[bytes, str]] = field(default_factory=dict)
     contagem: dict[str, int] = field(default_factory=dict)
     quarentena: dict[str, int] = field(default_factory=dict)
+    substituidos: list[str] = field(default_factory=list)  # coletas trocadas pelo arquivo histórico (ADR-006)
 
 
 def _por_nome(chaves: list[str], nome: str) -> list[str]:
@@ -83,6 +84,7 @@ def construir(leitor: LeitorLake, group_id: int, responsavel: str) -> Silver:
     cdi = _por_nome(leitor.listar(f"raw/bcb_cdi/group_id={g}/"), "cdi.json")
 
     lotes: dict[str, Lote] = defaultdict(Lote)
+    silver = Silver()
 
     grupos = _por_nome(tcg, "groups.json")
     if grupos:  # a lista de coleções mais recente
@@ -95,13 +97,24 @@ def construir(leitor: LeitorLake, group_id: int, responsavel: str) -> Silver:
         produtos.update({p.product_id: p for p in lote.validos})
     lotes["produto"].validos = [produtos[k] for k in sorted(produtos)]
 
+    # ADR-006: o arquivo histórico é a publicação de cada dia; quando existe, prevalece sobre a coleta própria
+    # (corrige coletas gravadas com a data da execução atrasada). Coleta idêntica à anterior vai para a quarentena.
     precos_por_dia: dict[date, Lote] = {}
+    for chave in _por_nome(arquivo, "prices.json"):
+        precos_por_dia[_dia(chave)] = parsers.parse_precos(leitor.ler(chave), g, _dia(chave), chave, "tcgcsv_archive")
+    rejeitados_extra = Lote()
+    anterior: bytes | None = None
     for chave in _por_nome(tcg, "prices.json"):
-        precos_por_dia[_dia(chave)] = parsers.parse_precos(leitor.ler(chave), g, _dia(chave), chave, "tcgcsv")
-    for chave in _por_nome(arquivo, "prices.json"):  # histórico só onde não há coleta própria
-        if _dia(chave) not in precos_por_dia:
-            precos_por_dia[_dia(chave)] = parsers.parse_precos(leitor.ler(chave), g, _dia(chave), chave,
-                                                               "tcgcsv_archive")
+        corpo = leitor.ler(chave)
+        repetido, anterior = corpo == anterior, corpo
+        if _dia(chave) in precos_por_dia:
+            silver.substituidos.append(chave)
+            continue
+        if repetido:
+            rejeitar(rejeitados_extra, "preco_diario",
+                     "mesmo conteúdo do dia anterior: data provavelmente errada (ADR-006)", {"chave": chave}, chave)
+            continue
+        precos_por_dia[_dia(chave)] = parsers.parse_precos(corpo, g, _dia(chave), chave, "tcgcsv")
 
     for chave in ptax:
         lotes["cambio_diario"].juntar(parsers.parse_ptax(leitor.ler(chave), chave))
@@ -111,10 +124,9 @@ def construir(leitor: LeitorLake, group_id: int, responsavel: str) -> Silver:
         lotes["cdi_diario"].juntar(parsers.parse_cdi(leitor.ler(chave), chave))
     lotes["cdi_diario"].validos = _deduplicar_por_data(lotes["cdi_diario"], "cdi_diario", "taxa_dia")
 
-    silver = Silver()
     for tabela in ("colecao", "produto", "cambio_diario", "cdi_diario"):
         _adicionar(silver, tabela, caminho(tabela, g), lotes[tabela].validos)
-    rejeitados_preco = []
+    rejeitados_preco = list(rejeitados_extra.rejeitados)
     for dia, lote in sorted(precos_por_dia.items()):
         _adicionar(silver, "preco_diario", caminho("preco_diario", g, dia), lote.validos)
         rejeitados_preco.extend(lote.rejeitados)
@@ -151,10 +163,19 @@ def main(argv: list[str] | None = None) -> int:
     silver = construir(LeitorLake(s3, cfg.s3_bucket), cfg.group_id, cfg.responsavel)
     log.info("linhas por tabela: %s", silver.contagem)
     log.info("quarentena por tabela: %s", silver.quarentena)
+    if silver.substituidos:
+        log.info("coletas substituídas pelo arquivo histórico (ADR-006): %s",
+                 ", ".join(_dia(c).isoformat() for c in silver.substituidos))
     if args.seco:
         log.info("modo seco: %d arquivos construídos e conferidos, nada gravado", len(silver.arquivos))
         return 0
     gravador = GravadorDerivado(s3, cfg.s3_bucket, cfg.group_id)
+    # Partição de preço que existia e não sai mais desta construção (ex.: dia descartado): esvazia, porque o bucket
+    # não deixa apagar e um arquivo antigo com data errada seria lido pela gold e pelos colegas.
+    for chave in LeitorLake(s3, cfg.s3_bucket).listar(f"silver/preco_diario/group_id={cfg.group_id}/"):
+        if chave not in silver.arquivos:
+            silver.arquivos[chave] = (para_parquet("preco_diario", []), "application/vnd.apache.parquet")
+            log.warning("partição sem dado válido nesta construção, esvaziada: %s", chave)
     for chave, (corpo, tipo) in sorted(silver.arquivos.items()):
         gravador.gravar(chave, corpo, tipo)
         log.info("gravado %s (%d bytes)", chave, len(corpo))
