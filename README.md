@@ -43,8 +43,15 @@ uv run streamlit run dashboard/app.py                              # lê a gold 
 uv run python -m gold.snapshot                                     # copia a gold para dados_locais/
 uv run streamlit run dashboard/app.py -- --base dados_locais       # lê a cópia local (sem credenciais)
 ```
+### Desafio da carteira
+`uv run python -m carteira.construir` calcula as cinco carteiras (regras no [ADR-007](docs/adr/ADR-007-regras-do-desafio-da-carteira.md),
+commitado antes do primeiro cálculo) e grava `gold_turma/carteira/group_id=23821/carteira.parquet` no contrato comum,
+com taxa de venda de 15% e de 0%. Também roda dentro de `lakehouse.reprocessar`. Resultado até 10/12/2026, taxa 15%:
+dólar parado +4,4% · CDI +1,3% · cesta de raras +1,3% (nenhuma das 10 cartas mais caras custava menos de R$ 100: ficou
+em caixa) · própria (5 SIR) −10,8% · selado −17,5%. Detalhes em `docs/evidencias/desafio_carteira_2026-12-10.log`.
+
 Abas: (1) altas e baixas com a decomposição carta × câmbio × cruzado, (2) selado × avulso, (3) coleções da turma
-com a PTAX, (4) concentração do valor por raridade, (5) risco × retorno. Chave BRL/USD na barra lateral; filtros de
+com a PTAX, (4) concentração do valor por raridade, (5) risco × retorno, (6) desafio da carteira com o placar da turma. Chave BRL/USD na barra lateral; filtros de
 preço mínimo sempre em US$. Definições das métricas no [ADR-005](docs/adr/ADR-005-definicao-das-metricas-das-perguntas.md).
 
 > **Ao ler a gold ou a silver pelo DuckDB**, use `hive_partitioning=false`: as pastas `group_id=<g>/` fazem o

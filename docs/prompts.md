@@ -20,5 +20,6 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 13 | 30/11/2026 | "Pode enviar e seguir" (dashboard) | livre | Teste instável do .7z corrigido; ADR-005; T-17 (consultas P1–P5) e T-18 (Streamlit); no navegador: leitura da gold trocava o group_id pelo da pasta (corrigido com `hive_partitioning=false` + teste de regressão) e barras da P4 não somavam 100% (NaN no empilhamento); seleção por clique trocada por lista "Ver carta" |
 | 14 | 07/12/2026 | "Verifique o projeto e vamos retomar" | livre | Diagnóstico: execuções agendadas atrasadas gravaram a publicação da véspera com a data do dia (01–10/12) e PTAX sem fechamento |
 | 15 | 10/12/2026 | "Corrija e me dê um plano do que falta" | livre | ADR-006; coletor pela data de publicação, 4 horários; silver prefere arquivo histórico; 10 arquivos de dezembro baixados com `--corrigir`; PTAX completada; série de 38 dias sem lacuna |
+| 16 | 10/12/2026 | "Opção A" (carteira própria: 5 SIR mais baratas acima de US$ 20) | livre | ADR-007 commitado antes do cálculo; T-20 (cinco carteiras) e T-21 (gold_turma, placar, aba do desafio); perda máxima negativa e placar sem carteiras só em caixa, para seguir a convenção da turma |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).
