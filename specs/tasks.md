@@ -42,5 +42,5 @@ Cada tarefa é pequena, atende um requisito e tem o teste que a verifica. Estado
 ## Fase 5 — Fechamento
 | ID | Tarefa | Requisito | Verificação | Estado |
 |---|---|---|---|---|
-| T-22 | ATAM, ADRs restantes e matriz de rastreabilidade | todos | revisão | ☐ |
-| T-23 | README do zero (clone limpo), lacunas declaradas, busca de segredos, backup do bruto | RNF-03, RNF-08 | `docs/evidencias/` | ☐ |
+| T-22 | ATAM, ADRs restantes e matriz de rastreabilidade | todos | revisão | ☑ |
+| T-23 | README do zero (clone limpo), lacunas declaradas, busca de segredos, backup do bruto | RNF-03, RNF-08 | `docs/evidencias/` | ☑ |

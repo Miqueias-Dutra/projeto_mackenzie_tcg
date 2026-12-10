@@ -21,5 +21,9 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 14 | 07/12/2026 | "Verifique o projeto e vamos retomar" | livre | Diagnóstico: execuções agendadas atrasadas gravaram a publicação da véspera com a data do dia (01–10/12) e PTAX sem fechamento |
 | 15 | 10/12/2026 | "Corrija e me dê um plano do que falta" | livre | ADR-006; coletor pela data de publicação, 4 horários; silver prefere arquivo histórico; 10 arquivos de dezembro baixados com `--corrigir`; PTAX completada; série de 38 dias sem lacuna |
 | 16 | 10/12/2026 | "Opção A" (carteira própria: 5 SIR mais baratas acima de US$ 20) | livre | ADR-007 commitado antes do cálculo; T-20 (cinco carteiras) e T-21 (gold_turma, placar, aba do desafio); perda máxima negativa e placar sem carteiras só em caixa, para seguir a convenção da turma |
+| 17 | 10/12/2026 | "Me resuma o que o trabalho pede … analise novamente o portal" | livre | Portal sem alteração desde 28/11 (commits do repositório do professor); 5 lacunas identificadas |
+| 18 | 10/12/2026 | "Crie um plano para cobrir todas nossas pendências, aplique ele e depois faça a mesma análise" | livre | ADR-002/008/009; ATAM completo; rastreio até a `chave_raw` no dashboard; README do zero; backup; clone limpo; busca de segredos |
+| 19 | 10/12/2026 | Prompt **CREATE 11.2** do enunciado (matriz de rastreabilidade), executado pelo agente dentro do pedido nº 18 | CREATE | `docs/rastreabilidade.md` (27 linhas, 71 testes citados, todos existentes no `--collect-only`) |
+| 20 | 10/12/2026 | Prompt **CREATE 11.1** do enunciado (autoauditoria), executado pelo agente dentro do pedido nº 18 | CREATE | `docs/auditoria_final.md` (14 itens cumpridos, nenhuma lacuna com limitador) |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).
