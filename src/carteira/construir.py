@@ -67,7 +67,11 @@ def placar(turma: pd.DataFrame, taxa: float = 0.15) -> tuple[pd.DataFrame, dict]
     }
     if not perdas.empty:
         # compara pelo tamanho da queda: a turma grava a perda como negativa, mas o sinal pode variar entre colegas
-        tamanho = perdas.drop(columns=["cdi", "dolar"], errors="ignore").abs().min(axis=1)
+        candidatas = perdas.drop(columns=["cdi", "dolar"], errors="ignore")
+        if "cdi" in tabela:  # carteira que ficou só em caixa (retorno igual ao CDI) não conta: não tem como cair
+            so_caixa = tabela[candidatas.columns].sub(tabela["cdi"], axis=0).abs() < 1e-9
+            candidatas = candidatas.mask(so_caixa)
+        tamanho = candidatas.abs().min(axis=1)
         resumo["menor_perda_maxima"] = (int(tamanho.idxmin()), float(tamanho.min())) if tamanho.notna().any() else None
     return tabela.reset_index(), resumo
 

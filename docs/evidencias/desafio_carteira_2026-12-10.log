@@ -31,7 +31,7 @@ cesta_raras                                                        Roaring Moon 
       dolar                                                                   <NA>        NaN        NaN       NaN       0.00
         cdi                                                                   <NA>        NaN        NaN       NaN    1000.00
 
-Placar da turma (taxa 15%, último dia de cada coleção): {'colecoes': 10, 'selado_venceu_cdi': 0, 'cesta_venceu_dolar': 3, 'menor_perda_maxima': (24325, -0.07860620570302335)}
+Placar da turma (taxa 15%, último dia de cada coleção, sem carteiras só em caixa): {'colecoes': 10, 'selado_venceu_cdi': 0, 'cesta_venceu_dolar': 3, 'menor_perda_maxima': (23821, 0.0411)}
  group_id    cdi  cesta_raras   dolar  propria  selado
     23237 0.0036       0.0036  0.0256      NaN -0.1168
     23473 0.0000       0.0000 -0.0001  -0.1405  0.0000

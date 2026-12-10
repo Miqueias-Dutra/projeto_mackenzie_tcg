@@ -49,3 +49,11 @@ def test_placar_conta_vitorias_e_menor_perda():
     assert resumo["selado_venceu_cdi"] == 1
     assert resumo["cesta_venceu_dolar"] == 1
     assert resumo["menor_perda_maxima"] == (2, pytest.approx(0.05))
+
+
+def test_placar_ignora_carteira_que_ficou_so_em_caixa():
+    turma = pd.DataFrame(
+        _linhas(1, {"selado": (-0.10, -0.12), "cesta_raras": (0.01, 0.0), "cdi": (0.01, 0.0), "dolar": (0.03, 0.0)})
+        + _linhas(2, {"selado": (-0.02, -0.04), "cesta_raras": (0.0, -0.06), "cdi": (0.01, 0.0), "dolar": (0.03, 0.0)}))
+    _, resumo = placar(turma, 0.15)
+    assert resumo["menor_perda_maxima"] == (2, pytest.approx(0.04))  # a cesta da coleção 1 é só caixa
