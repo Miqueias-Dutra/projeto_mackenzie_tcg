@@ -45,6 +45,9 @@ def base_gold(silver_local, tmp_path):
     turma = destino / f"gold_turma/carteira/group_id={PRE}/carteira.parquet"
     turma.parent.mkdir(parents=True, exist_ok=True)
     turma.write_bytes(para_parquet(serie))
+    copia_antiga = destino / "gold_turma/carteira/group_id=23473/carteira-2026-12-02.parquet"  # fora do contrato
+    copia_antiga.parent.mkdir(parents=True, exist_ok=True)
+    copia_antiga.write_bytes(para_parquet(serie.assign(group_id=23473)))
     composicao_tabela(composicoes).to_parquet(destino / f"gold/group_id={PRE}/carteira_composicao.parquet", index=False)
     return destino
 
@@ -59,7 +62,8 @@ def test_dashboard_renderiza_as_cinco_perguntas(base_gold, monkeypatch, moeda):
     assert app.title[0].value == "SV: Prismatic Evolutions (PRE)"
     assert len(app.subheader) == 6
     assert not app.warning  # desafio calculado
-    assert any(m.label == "Selado ganhou do CDI" for m in app.metric)
+    placar = next(m for m in app.metric if m.label == "Selado ganhou do CDI")
+    assert placar.value.endswith("de 1 coleções")  # a cópia antiga do colega (fora do contrato) não entra
     assert any(sb.label == "Ver carta" for sb in app.selectbox)
     assert any("chave_raw" in c.value for c in app.code)  # rastreio até o arquivo bruto
     assert any("Abrir no TCGplayer" in m.value for m in app.markdown)

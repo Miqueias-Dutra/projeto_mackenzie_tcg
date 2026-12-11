@@ -55,7 +55,8 @@ def conexao(base: str | None):
     carregar_gold(con, raiz, GROUP_ID)
     q.preparar(con)
     # Desafio (T-21): resultado da turma no contrato gold_turma e a composição da própria carteira.
-    for tabela, caminho in (("turma_carteira", f"{raiz}/gold_turma/carteira/*/*.parquet"),
+    # Só o arquivo do contrato (carteira.parquet): colegas podem deixar cópias antigas na própria pasta.
+    for tabela, caminho in (("turma_carteira", f"{raiz}/gold_turma/carteira/*/carteira.parquet"),
                             ("carteira_composicao", f"{raiz}/gold/group_id={GROUP_ID}/carteira_composicao.parquet")):
         try:
             con.execute(f"CREATE OR REPLACE TABLE {tabela} AS SELECT * FROM "
