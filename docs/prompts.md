@@ -25,5 +25,9 @@ Os prompts abaixo são os que foram de fato enviados; os que não seguiram o for
 | 18 | 10/12/2026 | "Crie um plano para cobrir todas nossas pendências, aplique ele e depois faça a mesma análise" | livre | ADR-002/008/009; ATAM completo; rastreio até a `chave_raw` no dashboard; README do zero; backup; clone limpo; busca de segredos |
 | 19 | 10/12/2026 | Prompt **CREATE 11.2** do enunciado (matriz de rastreabilidade), executado pelo agente dentro do pedido nº 18 | CREATE | `docs/rastreabilidade.md` (27 linhas, 71 testes citados, todos existentes no `--collect-only`) |
 | 20 | 10/12/2026 | Prompt **CREATE 11.1** do enunciado (autoauditoria), executado pelo agente dentro do pedido nº 18 | CREATE | `docs/auditoria_final.md` (14 itens cumpridos, nenhuma lacuna com limitador) |
+| 21 | 10/12/2026 | "Ficou alguma micropendência antes do commit final?" | livre | ADR-001 marcado como parcialmente substituído pelo ADR-006; diagrama C4 e OBJ-01 atualizados |
+| 22 | 10/12/2026 | Dúvidas sobre o `.env` e o comando `uv` no terminal do aluno | livre | `.env` criado pelo aluno e validado (sem exibir a senha); `uv` reinstalado pelo aluno com `pip install --user uv` |
+| 23 | 10/12/2026 | "Pode corrigir" (placar) | livre | Dashboard lê só `gold_turma/carteira/*/carteira.parquet`, ignorando cópias antigas de colegas; teste cobrindo o caso |
+| 24 | 10/12/2026 | "Criar entrega final" | livre | Tag anotada `entrega-final` no commit de fechamento do `main` |
 
 Próximos prompts seguirão o formato CREATE da Aula 01 (personagem, pedido, exemplos, ajustes, tipo de saída, extras).
